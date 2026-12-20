@@ -1,0 +1,169 @@
+/* Kronos match table. The home catalogue, game logic and coordinates are unchanged. */
+body[data-polirol-art="kronos"]:has(#gameLayout:not([hidden])) {
+  --k-ink:#11161f;
+  --k-line:#837253;
+  --k-gilt:#f3d9a1;
+  --k-text:#fff1d2;
+  --k-muted:#cdd5e3;
+  --k-panel:linear-gradient(155deg,#262d3bef,#151b26fb 76%);
+  --k-button:linear-gradient(155deg,#333c4e,#222a39);
+  color:var(--k-text);
+  background:radial-gradient(ellipse at 24% 20%,#2b3447,#10141d 76%);
+}
+body[data-polirol-art="kronos"]:has(#gameLayout:not([hidden]))::before {
+  background:
+    linear-gradient(180deg,#11162121 0%,#10141c2b 54%,#0d121be8 100%),
+    radial-gradient(ellipse at 50% 34%,#1318257a 0%,#10151f29 63%,#11152083 100%),
+    url("kronos-vall.webp") 47% 47% / cover no-repeat;
+  opacity:1;
+  mask-image:none;
+}
+body[data-polirol-art="kronos"]:has(#gameLayout:not([hidden])) > .world-art { display:none; }
+body[data-polirol-art="kronos"]:has(#gameLayout:not([hidden])) > .pr-game-top {
+  background:linear-gradient(100deg,#191c26,#232836 57%,#171c27);
+  border-bottom-color:#b592586e;
+  box-shadow:0 6px 24px #080c146b;
+}
+body[data-polirol-art="kronos"]:has(#gameLayout:not([hidden])) .tools button:not(.new-game),
+body[data-polirol-art="kronos"]:has(#gameLayout:not([hidden])) .tools .pr-back {
+  background:var(--k-button); border-color:#9c865e8c; color:var(--k-text);
+}
+body[data-polirol-art="kronos"]:has(#gameLayout:not([hidden])) .tools :is(button:not(.new-game),.pr-back):hover {
+  background:#414c62; border-color:var(--k-gilt);
+}
+body[data-polirol-art="kronos"]:has(#gameLayout:not([hidden])) > footer {
+  background:#121720d9; color:#d5c6a9;
+}
+#gameLayout {
+  padding-top:clamp(12px,2.4vh,24px);
+}
+#gameLayout .panel,
+#gameLayout .status,
+#gameLayout .bottomline {
+  background:var(--k-panel);
+  border:1px solid var(--k-line);
+  border-radius:12px;
+  color:var(--k-text);
+  box-shadow:0 9px 22px #090e1859,inset 0 1px #e9c88b21;
+}
+#gameLayout .panel { padding:clamp(12px,1.3vw,19px); }
+#gameLayout .status {
+  position:relative;
+  padding:10px 14px;
+  margin-bottom:9px;
+  border-left:3px solid #e4bc73;
+}
+#gameLayout :is(.eyebrow,.sectiontitle,#turn,.match-panel h2,.objective-panel h3) { color:var(--k-gilt); }
+#gameLayout :is(.muted,.faction small,.turn-meter small) { color:var(--k-muted); }
+#gameLayout .status #counter {
+  background:#111924;
+  padding:5px 8px;
+  border:1px solid #9aabca44;
+  border-radius:5px;
+  color:#e4e6ed;
+}
+#gameLayout .faction {
+  background:linear-gradient(105deg,#492732,#332530 70%);
+  border-color:#c7828b91;
+}
+#gameLayout .faction-blue {
+  background:linear-gradient(105deg,#203b55,#202c43 70%);
+  border-color:#82acd297;
+}
+#gameLayout .meter-track { background:#0e141e; }
+#gameLayout .meter-track span { background:linear-gradient(90deg,#ba8a48,#f3d28e); }
+#gameLayout .versus { color:#e4cc9f; }
+#gameLayout .sidebar, #gameLayout .match-rail { scrollbar-color:#a88c60 #1c2230; }
+#gameLayout .boardframe {
+  background:linear-gradient(122deg,#ebce8f,#7a5a36 26%,#30291f 53%,#9f7748 81%,#e0be81);
+  border-color:#eed6a1;
+  border-radius:11px;
+  box-shadow:0 12px 30px #060911c7,inset 0 0 0 3px #241e19;
+}
+#gameLayout .board { border:1px solid #372c23; background:#494847; border-radius:4px; }
+#gameLayout .cell.light:not(.wall):not(.door) {
+  background:linear-gradient(145deg,#eee4cf,#d5c5a6);
+}
+#gameLayout .cell.dark:not(.wall):not(.door) {
+  background:linear-gradient(145deg,#aeb5bf,#909daa);
+}
+#gameLayout .cell.light:not(.wall):not(.door):not(:disabled):hover { background:#f6ebd0; }
+#gameLayout .cell.dark:not(.wall):not(.door):not(:disabled):hover { background:#bcc7d3; }
+#gameLayout .cell.wall {
+  background:repeating-linear-gradient(0deg,#475261 0 10px,#6d7785 11px 12px,#2e3541 12px 14px);
+  box-shadow:inset 0 0 8px #111823;
+}
+#gameLayout .cell.wall::after {
+  background:repeating-linear-gradient(90deg,transparent 0 47%,#323944 48% 52%,transparent 53%);
+}
+#gameLayout .cell.door {
+  background:radial-gradient(ellipse at 50% 32%,#ccaa68,#826038 82%);
+  box-shadow:inset 0 0 0 2px #f4d18c,inset 0 0 0 4px #65492e;
+}
+#gameLayout .cell.deploy-free:not(.wall):not(.door) {
+  background:linear-gradient(150deg,#f6df9f,#e2bf75);
+}
+#gameLayout .cell.deploy-free.dark:not(.wall):not(.door) {
+  background:linear-gradient(150deg,#dec58a,#c1a06b);
+}
+#gameLayout .cell.deploy-free::after {
+  background:transparent;
+  border:1px dashed #5e4519;
+}
+#gameLayout .cell.deploy-free:hover::after { background:#fff1bc66; border-style:solid; }
+#gameLayout .coordinate { color:#17202a; opacity:.9; }
+#gameLayout :is(.wall,.door) .coordinate { color:#ffedc5; }
+#gameLayout .cell:focus-visible { outline:3px solid #fff3a7; outline-offset:-4px; z-index:4; }
+#gameLayout .bottomline { padding:7px; }
+#gameLayout .bottomline span { color:#e9dfc9; }
+#gameLayout .bottomline .legend-move { color:#bee7af; }
+#gameLayout .bottomline .legend-capture { color:#ffb6ad; }
+#gameLayout .bottomline .legend-inspect { color:#bbdeff; }
+#gameLayout .panel button:where(:not(.primary,.move-action,.capture-action,.inspect-action)) {
+  background:var(--k-button); border-color:#9482619e; color:var(--k-text);
+}
+#gameLayout .panel button:not(.primary):not(:disabled):hover { filter:brightness(1.16); }
+#gameLayout .panel .palette button.active {
+  background:linear-gradient(110deg,#725530,#4c3b28);
+  border-color:#ffdc91;
+  box-shadow:inset 3px 0 #f1c778;
+}
+#gameLayout .palette button { min-height:44px; }
+#gameLayout .palette-count {
+  min-width:17px;
+  padding:2px 3px;
+  display:inline-grid;
+  place-items:center;
+  border-radius:5px;
+  background:#101722;
+  color:#f3d9a1;
+  font-variant-numeric:tabular-nums;
+}
+#gameLayout .panel .primary { min-height:44px; }
+#gameLayout .panel .primary:disabled {
+  background:#313744; border-color:#9b8464; color:#eadfcb; opacity:.75; box-shadow:none;
+}
+@media(min-width:1200px) and (min-height:651px) {
+  #gameLayout {
+    max-width:1375px;
+    grid-template-columns:minmax(178px,228px) minmax(0,660px) minmax(232px,298px);
+    justify-content:center;
+    gap:clamp(13px,1.45vw,26px);
+  }
+  #gameLayout .boardframe { max-width:min(100%,640px,max(350px,calc((100dvh - 191px)*.746))); }
+  #gameLayout .status, #gameLayout .bottomline { max-width:min(100%,640px,max(350px,calc((100dvh - 191px)*.746))); }
+}
+@media(max-width:720px) and (orientation:portrait) {
+  body[data-polirol-art="kronos"]:has(#gameLayout:not([hidden]))::before {
+    background-position:center, center, 26% center;
+  }
+  #gameLayout .panel { padding:11px; }
+  #gameLayout .status { padding:7px 9px; }
+  #gameLayout .status #counter { padding:3px 6px; }
+  #gameLayout .bottomline { gap:3px 8px; padding:5px; }
+}
+@media(max-height:650px) and (orientation:landscape) {
+  #gameLayout { padding-top:6px; }
+  #gameLayout .status { padding:4px 8px; }
+  #gameLayout .status #counter { padding:2px 5px; }
+}
