@@ -122,6 +122,8 @@ header{background:linear-gradient(115deg,#18332a,#3a553d,#18332a);border-bottom-
 #onlineDialog .dialog{max-width:620px;width:100%;max-height:92dvh;overflow:auto}#onlineDialog input{width:100%;min-width:0;padding:10px;border:1px solid #829478;border-radius:6px;background:#102b25;color:#f1e8cc;font:inherit}
 .net-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.net-form label{display:grid;gap:5px;font-size:13px;color:#e3ddbd}.net-form label.full{grid-column:1/-1}.net-room-code{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:#142e26;border:1px solid #c5b17b;border-radius:8px;margin:12px 0}.net-room-code strong{font-size:23px;letter-spacing:2px;color:#f5dc9a;user-select:all}.net-seats{display:grid;gap:6px;margin:10px 0}.net-seat{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:6px;background:#18382d;border:1px solid #aeb39155;font-size:13px}.net-seat small{color:#c3d6b3}.net-role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}.net-role-grid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;font-size:12px;min-width:0}.net-role-grid button.selected{border-color:#f0d093;box-shadow:0 0 0 1px #e6cd91}.net-role-grid .mini-pawn{height:34px;width:26px}.net-role-grid svg{width:100%;height:100%}.net-dialog-status{min-height:1.5em;color:#e6d3a3;font-size:13px;margin:8px 0}.net-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.net-actions button{flex:1 1 125px}.net-wait{color:#f1d39a;font-weight:700}
 @media(max-width:620px){.net-form{grid-template-columns:1fr}.net-role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#groupIdle{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:10001;max-width:min(360px,calc(100vw - 24px));display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;background:#44372a;color:#fff4d8;border:1px solid #ffe394;border-radius:9px;box-shadow:0 12px 28px #0008}
+#groupIdle[hidden],#groupIdle [hidden]{display:none!important}
 </style><link rel="stylesheet" href="../assets/polirol.css?v=1">
 </head>
 <body><header class="pr-game-top pr-coop-top" id="gameHeader"><div><div class="pr-head-note">PoliRol · Jocs de taula</div><h1>La Selva Prohibida</h1><small>Expedició cooperativa no oficial · Edició pintada</small></div><div class="tools pr-game-tools"><button id="new" class="primary">Nova expedició</button><button id="onlineOpen">Jugar en línia</button><button id="help">Com es juga</button></div><button type="button" class="pr-inline-menu" id="prMenu">← Menú del joc</button><a class="pr-back" href="../" ><span aria-hidden="true">←</span> Tornar a PoliRol</a></header><main class="pr-lobby pr-selva" id="prLobby">
@@ -144,6 +146,7 @@ header{background:linear-gradient(115deg,#18332a,#3a553d,#18332a);border-bottom-
 <div id="eventOverlay" class="event-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="eventHeading" aria-describedby="toastZone"><div class="event-dialog"><div id="eventHeading" class="event-heading">ESDEVENIMENT DE L’EXPEDICIÓ</div><div id="toastZone" class="toast-zone" aria-live="polite" aria-atomic="true"></div><div class="event-footer"><small id="eventRemaining"></small><button id="ackEvent" type="button" class="ack">Entesos</button><button id="ackReconnect" type="button" hidden>Reconnecta a la sala</button></div></div></div>
 <div class="overlay" id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle"><div class="dialog"><div class="eyebrow">NOVA EXPEDICIÓ</div><h2 id="setupTitle">Tria els exploradors</h2><p>Explora un port espacial abandonat i escapa abans que la colònia domini la selva.</p><div class="settings"><label>Jugadors <select id="count"><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Nivell <select id="difficulty"><option value="0">Inicial</option><option value="1">Normal</option><option value="2">Difícil</option><option value="3">Expert</option></select></label></div><div id="roles" class="roles"></div><p id="setupStatus"></p><div class="buttons"><button id="start" class="primary">Començar expedició</button><button id="cancel">Cancel·lar</button></div><small>Mode cooperatiu local de 2 a 5 jugadors.</small><div class="buttons"><button id="setupOnline" type="button">Jugar en línia</button></div></div></div>
 <div class="overlay" id="onlineDialog" hidden role="dialog" aria-modal="true" aria-labelledby="onlineTitle"><div class="dialog"><div class="eyebrow">MULTIJUGADOR PRIVAT</div><h2 id="onlineTitle">Expedició en línia</h2><div id="onlineEntry"><p>Crea una sala i comparteix-ne el codi, o uneix-te a una expedició d’amics.</p><div class="net-form"><label class="full">Sobrenom <input id="onlineName" maxlength="20" placeholder="Nom de jugador" autocomplete="off"></label><label>Jugadors <select id="onlineCount"><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Nivell <select id="onlineDifficulty"><option value="0">Inicial</option><option value="1">Normal</option><option value="2">Difícil</option><option value="3">Expert</option></select></label><label class="full">Codi de sala <input id="onlineCode" maxlength="8" placeholder="AB12CD34" autocomplete="off"></label></div><div class="net-actions"><button id="onlineCreate" class="primary">Crea sala</button><button id="onlineJoin">Uneix-te</button><button id="onlineRecover" hidden>Reprendre sala</button></div></div><div id="onlineRoom" hidden><div class="net-room-code"><div><small>Codi de sala</small><br><strong id="onlineRoomCode"></strong></div><button id="onlineCopy">Copia codi</button></div><div id="onlineSeats" class="net-seats"></div><div id="onlineRoles" class="net-role-grid"></div><div class="net-actions"><button id="onlineReady">Estic preparat</button><button id="onlineStart" class="primary">Comença</button><button id="onlineReturn">Torna al tauler</button><button id="onlineLeave">Surt de la sala</button></div></div><p id="onlineStatus" class="net-dialog-status" role="status"></p><div class="net-actions"><button id="onlineClose">Tanca</button></div></div></div><div class="overlay" id="outcome" hidden role="dialog" aria-modal="true" aria-labelledby="outcomeTitle"><div id="resultBox" class="dialog result"><div class="emblem" id="emblem"></div><h2 id="outcomeTitle"></h2><p id="reason"></p><div class="buttons"><button id="again" class="primary">Nova expedició</button><button id="view">Veure el tauler</button></div></div></div>
+<aside id="groupIdle" hidden><span id="groupIdleText" role="status"></span></aside>
 <script src="engine.js?v=3.3"></script><script src="art.js?v=2"></script><script src="creature-textures.js?v=1"></script><script src="scenery-0.js?v=3"></script><script src="scenery-1.js?v=3"></script><script src="scenery-2.js?v=3"></script><script src="scenery-3.js?v=3"></script><script src="painted-jungle.js?v=3.1"></script><script>
 'use strict';
 const J=Jungle,A=JungleArt,$=id=>document.getElementById(id),cache=new Map(),V=typeof window!=='undefined'?window.JungleVisual:null;
@@ -249,7 +252,50 @@ $('count').onchange=()=>{chosen=[];drawRoles()};$('start').onclick=start;$('canc
 $('chatForm').onsubmit=e=>{e.preventDefault();if(!s||eventPending())return;if(room){const text=$('chatInput').value.trim().slice(0,160);if(text&&netSend({kind:'jungle_chat',text}))$('chatInput').value='';return;}const i=Number($('chatPlayer').value),msg=$('chatInput').value.trim().slice(0,160);if(!msg||!s.players[i])return;const line=el('div');line.append(el('strong','','J'+(i+1)+' · '+J.roles[s.players[i].role].name+': '),document.createTextNode(msg));$('chatbox').append(line);while($('chatbox').children.length>80)$('chatbox').children[0].remove();$('chatbox').scrollTop=$('chatbox').scrollHeight;$('chatInput').value=''};
 
 let room=null,net=null,ticket=null,netBusy=false,actionTimeout=null,reconnectTimer=null,reconnectAttempts=0,netMessage='',lastMatch=0,roomRequestTimer=null;
-const ticketKey='ratlla-jungle-room';
+const gp=new URLSearchParams(location.search),groupCode=gp.get('grup')||'',groupMatch=gp.get('partida')||'';
+const groupedPage=/^[a-f0-9]{10}$/i.test(groupCode)&&/^[A-Za-z0-9_-]{1,80}$/.test(groupMatch);
+const groupedKey=groupedPage?':'+groupCode.toUpperCase()+':'+groupMatch:'';
+let groupBridge=null,groupHost=false,groupStarted=false,groupEnded=false,groupResultSent=false;
+function groupStatus(msg){netStatus(msg);}
+function finishGroup(reason){
+ if(!groupBridge||groupResultSent||groupEnded)return;
+ groupResultSent=true;
+ Promise.resolve().then(()=>groupBridge.finish(reason)).catch(()=>{groupResultSent=false});
+}
+function publishGroup(code){
+ if(groupHost&&groupBridge&&!groupEnded)Promise.resolve().then(()=>groupBridge.publish(code)).catch(()=>groupStatus('No s’ha pogut compartir el codi amb el grup. Comparteix-lo manualment si cal.'));
+}
+function groupRole(which,{name,count,nativeCode}){
+ if(groupStarted||groupEnded)return;
+ if(!Number.isInteger(count)||count<2||count>5||typeof name!=='string')return groupStatus('Aquest grup no té un nombre de participants vàlid.');
+ if(which==='join'&&!/^[A-F0-9]{8}$/i.test(nativeCode||''))return;
+ groupStarted=true;groupHost=which==='host';
+ openOnline();$('onlineCount').value=String(count);$('onlineCount').disabled=true;$('onlineName').value=name;$('onlineName').readOnly=true;$('onlineCreate').hidden=!groupHost;
+ const existing=ticket;
+ if(existing?.code&&existing?.token&&(which==='host'||existing.code===nativeCode)){connect({kind:'jungle_resume',...existing});return}
+ const request=which==='host'?{kind:'jungle_create',name,count,difficulty:+$('onlineDifficulty').value,grouped:true}:{kind:'jungle_join',name,code:nativeCode};
+ connect(request);
+}
+function endGroupLocally(){
+ groupEnded=true;idleBanner(null);
+ // Give the authoritative native result a chance to arrive before closing a stale match.
+ setTimeout(()=>{if(room&&room.state?.status==='playing'){netSend({kind:'jungle_leave'});leaveOnline(false)}},1800);
+}
+function connectToGroup(){
+ import('../games/group-bridge.js?v=2').then(m=>m.getGroup('selva',{onHost:d=>groupRole('host',d),onJoin:d=>groupRole('join',d),onEnded:endGroupLocally})).then(x=>{
+  groupBridge=x;
+  if(groupHost&&(room?.code||ticket?.code))publishGroup(room?.code||ticket.code);
+ }).catch(()=>groupStatus('No s’ha pogut recuperar la sala de grup.'));
+}
+let idleDeadline=0,idleWarn=null,idleTickId=0;
+function updateIdleLabel(){if(idleWarn){const seconds=Math.max(0,Math.ceil((idleDeadline-Date.now())/1000));$('groupIdleText').textContent=(idleWarn.yours?'Continua la partida abans que s’acabi el temps. ':idleWarn.connected?'Esperant un jugador inactiu. ':'Esperant una reconnexió. ')+seconds+' s abans que s’acabi l’expedició.'}}
+function idleBanner(data){
+ const show=!!data?.warning&&!groupEnded;$('groupIdle').hidden=!show;
+ clearInterval(idleTickId);idleTickId=0;idleWarn=show?data:null;
+ if(!show)return;
+ idleDeadline=Date.now()+data.remaining;updateIdleLabel();idleTickId=setInterval(updateIdleLabel,500);
+}
+const ticketKey='ratlla-jungle-room'+groupedKey;
 function playerLabel(i){return room?.seats[i]?.name||'Jugador '+(i+1)}
 function netSend(m){if(net?.readyState!==1){netStatus('Connexió no disponible. Reconnecta a la sala.');return false}net.send(JSON.stringify(m));return true}
 function netStatus(msg){netMessage=msg;$('onlineStatus').textContent=msg;updateOnlineBanner()}
@@ -277,10 +323,11 @@ function resetOnlineView(state,ack=0){s=state;mode='move';slideId=null;gearChoic
 function drawNetChat(){if(!room)return;$('chatTitle').textContent='Xat de la sala';$('chatHint').textContent='Només els jugadors d’aquesta sala.';$('chatPlayer').replaceChildren();const opt=el('option','',''+playerLabel(room.seat));opt.value=String(room.seat);$('chatPlayer').append(opt);$('chatPlayer').value=String(room.seat);$('chatPlayer').disabled=true;$('chatbox').replaceChildren(...room.chat.map(m=>{const line=el('div');line.append(el('strong','',m.name+': '),document.createTextNode(m.text));return line}));$('chatbox').scrollTop=$('chatbox').scrollHeight}
 function receiveNet(m){if(!m||typeof m.kind!=='string')return;
  if(m.kind==='error'||m.kind==='closed'){clearRoomRequest();netStatus('El servidor no reconeix el mode de la Selva. Comprova que estigui actualitzat.');return}
- if(m.kind==='jungle_joined'){saveTicket({code:m.code,token:m.token});stopReconnect();netStatus('Connectat a la sala '+m.code+'.');return}
+ if(m.kind==='jungle_joined'){if(groupedPage)publishGroup(m.code);saveTicket({code:m.code,token:m.token});stopReconnect();netStatus('Connectat a la sala '+m.code+'.');return}
  if(m.kind==='jungle_error'){clearRoomRequest();clearBusy();netStatus(m.msg||'Petició no vàlida.');notice=m.msg||'Petició no vàlida.';if(m.code==='expired'||m.code==='replaced'){leaveOnline(false);openOnline();netStatus(m.msg);return}if(room?.state)render();return}
  if(m.kind==='jungle_left'){leaveOnline(false);return}
  if(m.kind!=='jungle_state')return;
+ idleBanner(m.idle);if(m.state&&m.state.status!=='playing')finishGroup(m.state.reason);
  clearRoomRequest();const prevRoom=room;if(prevRoom&&m.code!==prevRoom.code)return;const newMatch=!!m.state&&(!prevRoom?.state||m.match!==lastMatch);const versionChanged=prevRoom?.version!==m.version;room=m;stopReconnect();clearBusy();netMessage='';
  if(!m.state){$('onlineDialog').hidden=false;renderLobby();updateOnlineBanner();return}
  if(newMatch){lastMatch=m.match;resetOnlineView(m.state,m.ack)}
@@ -288,15 +335,16 @@ function receiveNet(m){if(!m||typeof m.kind!=='string')return;
  drawNetChat();renderLobby();render()
 }
 function copyCode(){if(!room)return;const code=room.code;try{navigator.clipboard.writeText(code).then(()=>netStatus('Codi copiat: '+code)).catch(()=>netStatus('Codi: '+code))}catch{netStatus('Codi: '+code)}}
-function leaveOnline(send=true){if(send&&room?.state?.status==='playing'&&!confirm('Si surts, l’expedició acabarà per a tot l’equip. Vols sortir?'))return;if(send&&net?.readyState===1)netSend({kind:'jungle_leave'});clearRoomRequest();const old=net;net=null;if(old)old.close();stopReconnect();clearBusy();saveTicket(null);room=null;lastMatch=0;s=null;activeEvent=null;queue=[];setEventLock(false);$('toastZone').replaceChildren();$('onlineDialog').hidden=true;$('outcome').hidden=true;$('chatTitle').textContent='Xat local';$('chatHint').textContent='Només en aquest dispositiu.';$('chatPlayer').disabled=false;updateOnlineBanner();prShowBoard(false)}
+function leaveOnline(send=true){if(send&&room?.state?.status==='playing'&&!confirm('Si surts, l’expedició acabarà per a tot l’equip. Vols sortir?'))return;if(send&&groupedPage&&room)finishGroup('Un jugador ha abandonat l’expedició.');idleBanner(null);if(send&&net?.readyState===1)netSend({kind:'jungle_leave'});clearRoomRequest();const old=net;net=null;if(old)old.close();stopReconnect();clearBusy();saveTicket(null);room=null;lastMatch=0;s=null;activeEvent=null;queue=[];setEventLock(false);$('toastZone').replaceChildren();$('onlineDialog').hidden=true;$('outcome').hidden=true;$('chatTitle').textContent='Xat local';$('chatHint').textContent='Només en aquest dispositiu.';$('chatPlayer').disabled=false;updateOnlineBanner();prShowBoard(false)}
 $('onlineOpen').onclick=openOnline;$('setupOnline').onclick=openOnline;$('netLobby').onclick=openOnline;$('netCopy').onclick=copyCode;$('onlineCopy').onclick=copyCode;
-$('onlineCreate').onclick=()=>connect({kind:'jungle_create',name:$('onlineName').value,count:+$('onlineCount').value,difficulty:+$('onlineDifficulty').value});
+$('onlineCreate').onclick=()=>connect({kind:'jungle_create',name:$('onlineName').value,count:+$('onlineCount').value,difficulty:+$('onlineDifficulty').value,grouped:true});
 $('onlineJoin').onclick=()=>{const code=$('onlineCode').value.trim().toUpperCase();if(!/^[A-F0-9]{8}$/.test(code)){netStatus('Escriu el codi de 8 caràcters.');return}connect({kind:'jungle_join',code,name:$('onlineName').value})};
 $('onlineRecover').onclick=$('netResume').onclick=$('ackReconnect').onclick=()=>{if(ticket){stopReconnect();connect({kind:'jungle_resume',...ticket})}};
 $('onlineReady').onclick=()=>{if(room)netSend({kind:'jungle_ready',ready:!room.seats[room.seat].ready})};
 $('onlineStart').onclick=()=>{if(room)netSend({kind:room.state?'jungle_rematch':'jungle_start'})};
 $('onlineReturn').onclick=()=>{$('onlineDialog').hidden=true};$('onlineLeave').onclick=()=>leaveOnline();$('onlineClose').onclick=()=>{if(room&&!room.state){leaveOnline();return}$('onlineDialog').hidden=true;if(!s)prShowBoard(false)};
 decorateBackground();
-try{const saved=JSON.parse(sessionStorage.getItem(ticketKey)||'null');if(saved?.code&&saved?.token){saveTicket(saved);openOnline();connect({kind:'jungle_resume',...saved})}}catch{}
+try{const saved=JSON.parse(sessionStorage.getItem(ticketKey)||'null');if(saved?.code&&saved?.token){saveTicket(saved);if(!groupedPage){openOnline();connect({kind:'jungle_resume',...saved})}}}catch{}
+if(groupedPage){openOnline();groupStatus('Preparant la sala del grup…');connectToGroup()}
 
 </script></body></html>

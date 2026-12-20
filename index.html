@@ -8,6 +8,8 @@
   <title>PoliRol · Jocs de taula i estratègia</title>
   <link rel="icon" href="assets/emblema.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/polirol.css?v=1">
+  <link rel="stylesheet" href="games/group.css?v=1">
+  <script type="module" src="games/group-home.js?v=1"></script>
 </head>
 <body class="pr-catalog">
   <header class="pr-shell pr-topbar">
@@ -15,39 +17,98 @@
     <a class="pr-back" href="https://arcaro123.github.io/Tot/" ><span aria-hidden="true">←</span> Tornar a Tot</a>
   </header>
   <main class="pr-shell">
-    <section class="pr-intro" aria-labelledby="pr-title"><p class="pr-kicker">Col·lecció de jocs de taula</p><h1 id="pr-title">PoliRol</h1><p>Tria tauler i fes la teva jugada. Disputa el tron, negocia recursos o coopera amb tot l’equip.</p></section>
-    <section aria-labelledby="pr-games"><div class="pr-section-head"><h2 id="pr-games">Tria un joc</h2><span class="pr-count">7 jocs · Estratègia i cooperació</span></div>
+    <section class="pr-intro" aria-labelledby="pr-title"><p class="pr-kicker">Col·lecció de jocs de taula</p><h1 id="pr-title">PoliRol</h1><p>Reuneix el grup una sola vegada. Compartiu l’enllaç, trieu un joc i torneu aquí per encadenar la següent partida.</p></section>
+    <section id="group-entry" class="pr-group-entry" aria-labelledby="group-title">
+      <div class="pr-group-intro">
+        <p class="pr-kicker">01 · Reuneix el grup</p>
+        <h2 id="group-title">Juga amb amics</h2>
+        <p>Un únic enllaç per a tots els jocs. Hi poden entrar fins a 7 persones i no cal fer cap compte.</p>
+        <ol><li>Crea el grup o entra amb una invitació.</li><li>L’amfitrió tria el joc i les places.</li><li>En acabar, torneu al mateix grup.</li></ol>
+      </div>
+      <form id="group-form" class="pr-group-panel">
+        <label for="group-name">Com et dius?</label>
+        <input id="group-name" name="name" type="text" maxlength="16" autocomplete="nickname" required placeholder="El teu sobrenom">
+        <button id="group-create" class="pr-group-primary" type="button">Crea el grup <span aria-hidden="true">→</span></button>
+        <div class="pr-group-divider"><span>Ja tens una invitació?</span></div>
+        <label for="group-code">Codi del grup</label>
+        <div class="pr-group-code-row">
+          <input id="group-code" name="code" type="text" maxlength="10" inputmode="text" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="10 caràcters" aria-describedby="group-join-hint">
+          <button type="submit" class="pr-group-button">Entra al grup</button>
+        </div>
+        <small id="group-join-hint">Si has obert un enllaç, el codi ja hi és.</small>
+      </form>
+    </section>
+    <p id="group-message" class="pr-group-message" role="status" aria-live="polite" hidden></p>
+    <section id="group-team" class="pr-group-panel pr-group-team" aria-labelledby="team-title" hidden>
+      <div class="pr-group-team-head">
+        <div><p class="pr-kicker">02 · Trieu el joc</p><h2 id="team-title" tabindex="-1">El teu grup</h2><p id="group-team-label" class="pr-group-muted"></p></div>
+        <button type="button" class="pr-group-button pr-group-secondary" id="group-leave">Surt del grup</button>
+      </div>
+      <div class="pr-group-invite">
+        <div><label for="group-link">Enllaç d’invitació al grup</label><input id="group-link" type="url" readonly></div>
+        <button type="button" id="group-copy" class="pr-group-button">Copia l’enllaç</button>
+      </div>
+      <ul class="pr-group-players" id="group-players" aria-label="Jugadors del grup"></ul>
+      <div id="group-match" class="pr-group-match" hidden>
+        <div><p class="pr-kicker" id="group-match-phase"></p><h3 id="group-match-title"></h3><p id="group-match-detail" class="pr-group-muted"></p></div>
+        <div class="pr-group-match-actions">
+          <a id="group-play" class="pr-group-primary" hidden>Obre la partida <span aria-hidden="true">→</span></a>
+          <button type="button" class="pr-group-button pr-group-secondary" id="group-cancel-match" hidden>Tanca la partida</button>
+        </div>
+      </div>
+    </section>
+    <section id="group-games" aria-labelledby="pr-games" hidden><div class="pr-section-head"><h2 id="pr-games">Tria un joc</h2><span class="pr-count">7 jocs · Estratègia i cooperació</span></div>
       <ul class="pr-grid">
-    <li><a class="pr-card pr-catan" href="./corona/catan.html" aria-labelledby="card-catan">
+    <li><a class="pr-card pr-catan" href="#group-picker" data-game="catan" data-path="corona/catan.html" aria-labelledby="card-catan">
       <div class="pr-cover"><img src="assets/catan.webp" alt="" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-catan">Catan</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Estratègia · Comerç</p><p>Construeix poblats, intercanvia recursos i obre noves rutes abans que els rivals.</p><span class="pr-card-cta">Obrir el menú <span aria-hidden="true">→</span></span></div>
     </a></li>
-    <li><a class="pr-card pr-kronos" href="./corona/" aria-labelledby="card-kronos">
+    <li><a class="pr-card pr-kronos" href="#group-picker" data-game="kronos" data-path="corona/" aria-labelledby="card-kronos">
       <div class="pr-cover"><img src="assets/kronos.svg" alt="" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-kronos">Kronos</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Estratègia · Deducció</p><p>Descobreix les identitats rivals, corona un hereu en secret i porta el rei fins a la porta.</p><span class="pr-card-cta">Obrir el menú <span aria-hidden="true">→</span></span></div>
     </a></li>
-    <li><a class="pr-card pr-illa" href="./illa-prohibida/" aria-labelledby="card-illa">
+    <li><a class="pr-card pr-illa" href="#group-picker" data-game="illa" data-path="illa-prohibida/" aria-labelledby="card-illa">
       <div class="pr-cover"><img src="assets/illa.webp" alt="" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-illa">L’Illa Prohibida</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Cooperatiu · Expedició</p><p>Recupereu quatre tresors i reuniu tot l’equip a l’embarcador abans que l’illa s’enfonsi.</p><span class="pr-card-cta">Obrir el menú <span aria-hidden="true">→</span></span></div>
     </a></li>
-    <li><a class="pr-card pr-selva" href="./selva-prohibida/" aria-labelledby="card-selva">
+    <li><a class="pr-card pr-selva" href="#group-picker" data-game="selva" data-path="selva-prohibida/" aria-labelledby="card-selva">
       <div class="pr-cover"><img src="assets/selva.webp" alt="" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-selva">La Selva Prohibida</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Cooperatiu · Exploració</p><p>Exploreu un port espacial abandonat i activeu un portal abans que la colònia s’apoderi de la selva.</p><span class="pr-card-cta">Obrir el menú <span aria-hidden="true">→</span></span></div>
     </a></li>
-    <li><a class="pr-card" style="--pr-accent:#fbc580" href="./games/bang.html" aria-labelledby="card-bang">
+    <li><a class="pr-card" style="--pr-accent:#fbc580" href="#group-picker" data-game="bang" data-path="games/bang.html" aria-labelledby="card-bang">
       <div class="pr-cover"><img src="assets/bang.svg" alt="" decoding="async" width="640" height="360"><span class="pr-cover-label" id="card-bang">BANG!</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Cartes · Deducció i rols ocults · 4–7</p><p>Sheriff, foragits i un renegat. No tots els qui t’ajuden juguen al teu bàndol.</p><span class="pr-card-cta">Jugar en línia <span aria-hidden="true">→</span></span></div>
     </a></li>
-    <li><a class="pr-card" style="--pr-accent:#f2d896" href="./games/carcassonne.html" aria-labelledby="card-carcassonne">
+    <li><a class="pr-card" style="--pr-accent:#f2d896" href="#group-picker" data-game="carcassonne" data-path="games/carcassonne.html" aria-labelledby="card-carcassonne">
       <div class="pr-cover"><img src="assets/carcassonne.svg" alt="" decoding="async" width="640" height="360"><span class="pr-cover-label" id="card-carcassonne">Carcassonne</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Estratègia · Col·locació de llosetes · 2–5</p><p>Ajunteu ciutats, camins i camps. Tria quan desplegar una fitxa i quan recuperar-la assegurant punts.</p><span class="pr-card-cta">Jugar en línia <span aria-hidden="true">→</span></span></div>
     </a></li>
-    <li><a class="pr-card" style="--pr-accent:#b3def0" href="./games/risk.html" aria-labelledby="card-risk">
+    <li><a class="pr-card" style="--pr-accent:#b3def0" href="#group-picker" data-game="risk" data-path="games/risk.html" aria-labelledby="card-risk">
       <div class="pr-cover"><img src="assets/risk.svg" alt="" decoding="async" width="640" height="360"><span class="pr-cover-label" id="card-risk">Risk</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Estratègia · Control de territoris · 3–6</p><p>Consolida fronteres, aconsegueix reforços i domina el tauler abans que els rivals.</p><span class="pr-card-cta">Jugar en línia <span aria-hidden="true">→</span></span></div>
     </a></li>
       </ul>
     </section>
+    <details class="pr-group-local">
+      <summary>Juga sense grup</summary>
+      <nav aria-label="Jocs amb mode local">
+        <a href="./corona/catan.html">Catan</a><a href="./corona/">Kronos</a><a href="./illa-prohibida/">L’Illa Prohibida</a><a href="./selva-prohibida/">La Selva Prohibida</a>
+      </nav>
+    </details>
+    <noscript><p>Activa el JavaScript per crear un grup o entrar-hi.</p></noscript>
+    <dialog class="pr-group-dialog" id="group-picker" aria-labelledby="group-pick-title">
+      <form id="group-pick-form">
+        <p class="pr-kicker">Places de la partida</p>
+        <h2 id="group-pick-title"></h2>
+        <p id="group-pick-help" class="pr-group-muted"></p>
+        <fieldset id="group-seat-list"><legend>Qui juga?</legend></fieldset>
+        <p id="group-pick-message" role="status" class="pr-group-muted"></p>
+        <div class="pr-group-dialog-actions">
+          <button type="button" class="pr-group-button" id="group-pick-cancel">Torna al menú</button>
+          <button type="submit" class="pr-group-primary" id="group-pick-start">Prepara la partida</button>
+        </div>
+      </form>
+    </dialog>
   </main>
   <footer class="pr-shell pr-footer">PoliRol · Jocs de taula al navegador</footer>
 </body>

@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#111918">
 <title>BANG! · PoliRol</title><link rel="icon" href="../assets/emblema.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/polirol.css?v=1"><link rel="stylesheet" href="./rooms.css?v=2">
-<script type="module" src="./rooms.js?v=3"></script>
+<script type="module" src="./rooms.js?v=5"></script>
 </head><body class="pr-catalog pr-online" data-game="bang">
 <header class="pr-shell pr-topbar"><a class="pr-brand" href="../" aria-label="PoliRol · inici"><img src="../assets/emblema.svg" width="40" height="40" alt="">PoliRol</a><a class="pr-back" href="../"><span aria-hidden="true">←</span> Tornar a PoliRol</a></header>
 <main class="pr-shell">
@@ -18,8 +18,6 @@
 <form class="pr-rooms-form" id="lobby-form" novalidate>
 <label for="player-name">Sobrenom<input id="player-name" name="name" maxlength="24" autocomplete="nickname" required></label>
 <label for="capacity">Places disponibles si crees una sala<select id="capacity" data-min="4"><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7" selected>7</option></select></label>
-<label class="pr-defense-setting"><input type="checkbox" id="auto-defense"><span>Defensa automàtica si algú es desconnecta</span></label>
-<p class="pr-help">Opcional. Després de 90 segons sense tornar, només es resol la defensa pendent. Es passa la resposta sense gastar cartes. No es juguen torns sencers.</p>
 <button type="submit" class="primary" id="create-room">Crear sala privada</button>
 <hr class="pr-separator">
 <label for="room-code">Tens una invitació? <input id="room-code" name="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codi de 10 caràcters"></label>
@@ -39,7 +37,8 @@
 <p class="pr-help">Quan tothom estigui a punt, l’amfitrió pot iniciar la partida.</p>
 <div class="game-row"><button type="button" id="toggle-ready" aria-pressed="false">Estic a punt</button><button type="button" id="start-room" class="primary" hidden>Començar partida</button><button type="button" id="leave-room">Sortir de la sala</button></div>
 </div>
-<p id="defense-notice" class="pr-help" hidden></p>
+
+<p id="idle-notice" class="pr-help" role="status" hidden></p>
 <p id="board-menu" class="pr-help" hidden>Si tanques o recarregues la pàgina, torna-hi des d’aquesta mateixa pestanya per recuperar la plaça mentre la sala sigui activa.</p>
 </section>
 <section id="game-stage" hidden aria-labelledby="game-heading"><h2 id="game-heading" tabindex="-1">Partida de BANG!</h2><div id="game-board"></div></section>
