@@ -7,9 +7,11 @@
   <meta name="description" content="Tria tauler i fes la teva jugada. Set jocs de taula, estratègia i cooperació en un sol catàleg.">
   <title>PoliRol · Jocs de taula i estratègia</title>
   <link rel="icon" href="assets/emblema.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/sala-de-taula.webp" as="image">
   <link rel="stylesheet" href="assets/polirol.css?v=1">
   <link rel="stylesheet" href="games/group.css?v=1">
   <script type="module" src="games/group-home.js?v=1"></script>
+<link rel="stylesheet" href="assets/art-direction.css?v=1">
 </head>
 <body class="pr-catalog">
   <header class="pr-shell pr-topbar">
@@ -60,31 +62,31 @@
     <section id="group-games" aria-labelledby="pr-games" hidden><div class="pr-section-head"><h2 id="pr-games">Tria un joc</h2><span class="pr-count">7 jocs · Estratègia i cooperació</span></div>
       <ul class="pr-grid">
     <li><a class="pr-card pr-catan" href="#group-picker" data-game="catan" data-path="corona/catan.html" aria-labelledby="card-catan">
-      <div class="pr-cover"><img src="assets/catan.webp" alt="" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-catan">Catan</span></div>
+      <div class="pr-cover"><img src="assets/catan.webp" alt="" loading="lazy" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-catan">Catan</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Estratègia · Comerç</p><p>Construeix poblats, intercanvia recursos i obre noves rutes abans que els rivals.</p><span class="pr-card-cta">Obrir el menú <span aria-hidden="true">→</span></span></div>
     </a></li>
     <li><a class="pr-card pr-kronos" href="#group-picker" data-game="kronos" data-path="corona/" aria-labelledby="card-kronos">
-      <div class="pr-cover"><img src="assets/kronos.svg" alt="" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-kronos">Kronos</span></div>
+      <div class="pr-cover pr-sprite pr-kronos-art"><img src="assets/kronos.svg" alt="" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-kronos">Kronos</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Estratègia · Deducció</p><p>Descobreix les identitats rivals, corona un hereu en secret i porta el rei fins a la porta.</p><span class="pr-card-cta">Obrir el menú <span aria-hidden="true">→</span></span></div>
     </a></li>
     <li><a class="pr-card pr-illa" href="#group-picker" data-game="illa" data-path="illa-prohibida/" aria-labelledby="card-illa">
-      <div class="pr-cover"><img src="assets/illa.webp" alt="" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-illa">L’Illa Prohibida</span></div>
+      <div class="pr-cover"><img src="assets/illa.webp" alt="" loading="lazy" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-illa">L’Illa Prohibida</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Cooperatiu · Expedició</p><p>Recupereu quatre tresors i reuniu tot l’equip a l’embarcador abans que l’illa s’enfonsi.</p><span class="pr-card-cta">Obrir el menú <span aria-hidden="true">→</span></span></div>
     </a></li>
     <li><a class="pr-card pr-selva" href="#group-picker" data-game="selva" data-path="selva-prohibida/" aria-labelledby="card-selva">
-      <div class="pr-cover"><img src="assets/selva.webp" alt="" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-selva">La Selva Prohibida</span></div>
+      <div class="pr-cover"><img src="assets/selva.webp" alt="" loading="lazy" decoding="async" width="820" height="820"><span class="pr-cover-label" id="card-selva">La Selva Prohibida</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Cooperatiu · Exploració</p><p>Exploreu un port espacial abandonat i activeu un portal abans que la colònia s’apoderi de la selva.</p><span class="pr-card-cta">Obrir el menú <span aria-hidden="true">→</span></span></div>
     </a></li>
     <li><a class="pr-card" style="--pr-accent:#fbc580" href="#group-picker" data-game="bang" data-path="games/bang.html" aria-labelledby="card-bang">
-      <div class="pr-cover"><img src="assets/bang.svg" alt="" decoding="async" width="640" height="360"><span class="pr-cover-label" id="card-bang">BANG!</span></div>
+      <div class="pr-cover pr-sprite pr-bang-art"><img src="assets/bang.svg" alt="" decoding="async" width="640" height="360"><span class="pr-cover-label" id="card-bang">BANG!</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Cartes · Deducció i rols ocults · 4–7</p><p>Sheriff, foragits i un renegat. No tots els qui t’ajuden juguen al teu bàndol.</p><span class="pr-card-cta">Jugar en línia <span aria-hidden="true">→</span></span></div>
     </a></li>
     <li><a class="pr-card" style="--pr-accent:#f2d896" href="#group-picker" data-game="carcassonne" data-path="games/carcassonne.html" aria-labelledby="card-carcassonne">
-      <div class="pr-cover"><img src="assets/carcassonne.svg" alt="" decoding="async" width="640" height="360"><span class="pr-cover-label" id="card-carcassonne">Carcassonne</span></div>
+      <div class="pr-cover pr-sprite pr-carcassonne-art"><img src="assets/carcassonne.svg" alt="" decoding="async" width="640" height="360"><span class="pr-cover-label" id="card-carcassonne">Carcassonne</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Estratègia · Col·locació de llosetes · 2–5</p><p>Ajunteu ciutats, camins i camps. Tria quan desplegar una fitxa i quan recuperar-la assegurant punts.</p><span class="pr-card-cta">Jugar en línia <span aria-hidden="true">→</span></span></div>
     </a></li>
     <li><a class="pr-card" style="--pr-accent:#b3def0" href="#group-picker" data-game="risk" data-path="games/risk.html" aria-labelledby="card-risk">
-      <div class="pr-cover"><img src="assets/risk.svg" alt="" decoding="async" width="640" height="360"><span class="pr-cover-label" id="card-risk">Risk</span></div>
+      <div class="pr-cover pr-sprite pr-risk-art"><img src="assets/risk.svg" alt="" decoding="async" width="640" height="360"><span class="pr-cover-label" id="card-risk">Risk</span></div>
       <div class="pr-card-body"><p class="pr-kicker">Estratègia · Control de territoris · 3–6</p><p>Consolida fronteres, aconsegueix reforços i domina el tauler abans que els rivals.</p><span class="pr-card-cta">Jugar en línia <span aria-hidden="true">→</span></span></div>
     </a></li>
       </ul>

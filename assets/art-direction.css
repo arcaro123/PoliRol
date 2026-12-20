@@ -1,0 +1,127 @@
+/* PoliRol: ambient illustration, accents and game cover crops. No game state. */
+:root {
+  --art-hero: url("sala-de-taula.webp");
+  --art-sheet: url("quatre-mon.webp");
+  --art-night: #111915;
+  --art-paper: #f9edce;
+  --art-gold: #eec986;
+}
+.pr-catalog { background:
+  radial-gradient(ellipse at 42% -20%, #5f65344d 0%, transparent 54%),
+  radial-gradient(ellipse at 100% 47%, #283e2a99 0%, transparent 55%),
+  repeating-linear-gradient(90deg, transparent 0 42px, #dbd3a607 42px 43px),
+  #111b15; }
+.pr-topbar { border-color:#c3a86f55; }
+.pr-intro {
+  position:relative; isolation:isolate; min-height:clamp(210px,26vw,340px);
+  display:flex; flex-direction:column; justify-content:center;
+  border-color:#c7a86c8f; border-radius:20px; box-shadow:0 12px 48px #0a110baa; 
+  background:linear-gradient(90deg,#121f17 0%,#15221bdc 29%,#19251953 70%,#1d241613),
+    radial-gradient(ellipse at 90% 50%,#664334,#263b2b 67%,#142218),#18261b;
+}
+.pr-intro::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:
+    linear-gradient(90deg,#102018 0%,#14241be8 27%,#1522198b 47%,#16211725 71%,#181e13 100%),
+    linear-gradient(0deg,#142019a8,transparent 58%),
+    var(--art-hero) 70% 55% / cover no-repeat;
+  pointer-events:none;
+}
+.pr-intro::after {
+  inset:10px; opacity:.65; border:1px solid #e8c38050; border-radius:12px;
+  background:
+    linear-gradient(#e7bd72,#e7bd72) left 3px top 3px/18px 1px,
+    linear-gradient(#e7bd72,#e7bd72) left 3px top 3px/1px 18px,
+    linear-gradient(#e7bd72,#e7bd72) right 3px bottom 3px/18px 1px,
+    linear-gradient(#e7bd72,#e7bd72) right 3px bottom 3px/1px 18px;
+  background-repeat:no-repeat;
+}
+.pr-intro h1 { color:var(--art-paper); text-shadow:0 6px 21px #0b130d; max-width:9ch; }
+.pr-intro p:not(.pr-kicker) { color:#f0e9ce; max-width:44ch; text-shadow:0 2px 7px #0a140c,0 1px 2px #0a140c; }
+.pr-intro .pr-kicker { color:var(--art-gold); }
+.pr-group-entry .pr-group-intro {
+  position:relative; isolation:isolate; background:radial-gradient(ellipse at 100% 0%,#3f5038aa,transparent 78%),#1c2a22;
+  border:1px solid #87926767; border-radius:16px; padding:clamp(15px,3vw,30px); 
+}
+.pr-group-entry .pr-group-intro::before {
+  content:""; pointer-events:none; position:absolute; z-index:-1; inset:8px;
+  border:1px solid #aeb77e24; border-radius:10px;
+}
+.pr-group-panel.pr-group-team {
+  background:linear-gradient(118deg,#1d2c23,#25372d 75%,#313a24);
+  border-color:#9c9b6790; box-shadow:0 13px 28px #08130b88;
+}
+.pr-section-head h2 { color:var(--art-paper); }
+.pr-count { color:#d5dcb6; }
+
+.pr-card .pr-cover { aspect-ratio:1.55; }
+.pr-card { border-color:#86896389; background:#202d24; }
+.pr-card .pr-cover::after { z-index:1; inset:18% 0 0; background:linear-gradient(0deg,#111b13 0%,#101812d9 16%,#151c1245 56%,transparent 100%); }
+.pr-card .pr-cover-label { z-index:2; color:#fff1d2; inset-inline:12px; text-shadow:0 2px 8px #08110a,0 1px 2px #08110a; }
+.pr-card .pr-cover img { transition:transform .24s; }
+.pr-card:hover .pr-cover img, .pr-card:hover .pr-sprite::before { transform:scale(1.035); }
+
+/* CSS crops from a single four-panel source. Fallback SVGs stay underneath. */
+.pr-kronos-art { --art-position:100% 100%; }
+.pr-bang-art { --art-position:0 0; }
+.pr-carcassonne-art { --art-position:100% 0; }
+.pr-risk-art { --art-position:0 100%; }
+.pr-sprite { position:relative; isolation:isolate; overflow:hidden; }
+.pr-sprite::before {
+  content:""; position:absolute; inset:0; z-index:0;
+  background-image:var(--art-sheet); background-repeat:no-repeat; background-size:200% 200%;
+  background-position:var(--art-position); pointer-events:none; transition:transform .24s;
+}
+.pr-sprite img { z-index:-1; }
+.pr-lobby-photo.pr-sprite { aspect-ratio:1.65; }
+.pr-lobby-photo.pr-sprite>img { position:absolute; inset:0; width:100%;height:100%;object-fit:cover; }
+
+/* An individual ambience without interfering with contrast or hit targets. */
+body[data-polirol-art] {
+  isolation:isolate; min-height:100vh; --theme-ink:#16241b; --theme-accent:#a8b994;
+  --theme-art:none; --theme-size:cover; --theme-pos:center;
+  background:radial-gradient(ellipse at 68% 0%,var(--theme-ink),#101914 76%);
+}
+body[data-polirol-art]::before{
+  content:""; position:fixed; z-index:-2; inset:0; pointer-events:none;
+  background:var(--theme-art) var(--theme-pos) / var(--theme-size) no-repeat;
+  opacity:.22;
+  mask-image:linear-gradient(145deg,#000 0%,#000 34%,#0005 62%,transparent 96%);
+}
+body[data-polirol-art="catan"] { --theme-art:url("catan.webp"); --theme-ink:#403524; --theme-accent:#e8bc83; }
+body[data-polirol-art="illa"] { --theme-art:url("illa.webp"); --theme-ink:#19383e; --theme-accent:#8ebdba; }
+body[data-polirol-art="selva"] { --theme-art:url("selva.webp"); --theme-ink:#253421; --theme-accent:#a4b778; }
+body[data-polirol-art="kronos"] { --theme-art:var(--art-sheet); --theme-size:200% 200%; --theme-pos:100% 100%; --theme-ink:#2b304b; --theme-accent:#b9a2c2; }
+body[data-polirol-art="bang"] { --theme-art:var(--art-sheet); --theme-size:200% 200%; --theme-pos:0 0; --theme-ink:#3b2b23; --theme-accent:#e2a680; }
+body[data-polirol-art="carcassonne"] { --theme-art:var(--art-sheet); --theme-size:200% 200%; --theme-pos:100% 0; --theme-ink:#38452d; --theme-accent:#ddcb8a; }
+body[data-polirol-art="risk"] { --theme-art:var(--art-sheet); --theme-size:200% 200%; --theme-pos:0 100%; --theme-ink:#223949; --theme-accent:#a4bcc4; }
+body[data-polirol-art] .pr-lobby .pr-exhibit,
+body[data-polirol-art] .pr-lobby .pr-options,
+body[data-polirol-art] .pr-game-top {
+  background:linear-gradient(133deg,#1a2821,#1b291fe8 63%,#212e22); border-color:var(--theme-accent);
+}
+body[data-polirol-art] .pr-exhibit-copy h1,body[data-polirol-art] .pr-exhibit-copy h2,
+body[data-polirol-art] .pr-options h2 { color:var(--art-paper); }
+body[data-polirol-art] .pr-lobby-photo { border-color:var(--theme-accent); }
+body[data-polirol-art]:has(#game-stage:not([hidden]))::before { opacity:.11; }
+body[data-polirol-art]:has(.pr-lobby:not([hidden])) .world-art,
+body[data-polirol-art]:has(.pr-lobby:not([hidden])) .sea-world { opacity:.30; }
+body[data-polirol-art] :where(.pr-game-top,.pr-topbar) { border-bottom-color:var(--theme-accent); }
+
+@media (max-width:700px) {
+  .pr-intro { min-height:205px; }
+  .pr-intro::before {
+    background:
+      linear-gradient(90deg,#102018 0%,#14241bd6 33%,#15221945 100%),
+      linear-gradient(0deg,#142019b8,transparent 80%),var(--art-hero) 64% 57% / cover no-repeat;
+  }
+  .pr-intro p:not(.pr-kicker) { max-width:34ch; }
+  .pr-card .pr-cover { aspect-ratio:1.30; }
+  .pr-card .pr-cover-label { inset-inline:7px; }
+  .pr-lobby-photo.pr-sprite { aspect-ratio:1.58; }
+  body[data-polirol-art]::before { opacity:.16; }
+}
+@media (prefers-reduced-motion: reduce){
+  .pr-card .pr-cover img,.pr-sprite::before { transition:none; }
+  .pr-card:hover .pr-cover img,.pr-card:hover .pr-sprite::before { transform:none; }
+}
