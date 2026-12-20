@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ca"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="BANG! a PoliRol. Crea una sala privada i juga amb els teus amics.">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#111918">
+<title>BANG! · PoliRol</title><link rel="icon" href="../assets/emblema.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/polirol.css?v=1"><link rel="stylesheet" href="./rooms.css?v=1">
+<script type="module" src="./rooms.js?v=2"></script>
+</head><body class="pr-catalog pr-online" data-game="bang">
+<header class="pr-shell pr-topbar"><a class="pr-brand" href="../" aria-label="PoliRol · inici"><img src="../assets/emblema.svg" width="40" height="40" alt="">PoliRol</a><a class="pr-back" href="../"><span aria-hidden="true">←</span> Tornar a PoliRol</a></header>
+<main class="pr-shell">
+<p class="pr-online-status" id="room-status" role="status">Carregant el joc…</p>
+<div id="lobby" class="pr-lobby">
+<section class="pr-exhibit"><img class="pr-lobby-photo" src="../assets/bang.svg" width="640" height="360" alt=""><div class="pr-exhibit-copy">
+<p class="pr-kicker">Cartes · Deducció i rols ocults</p><h1>BANG!</h1><p>Sheriff, foragits i un renegat. No tots els qui t’ajuden juguen al teu bàndol.</p><ul class="pr-facts"><li>4–7 jugadors</li><li>Sala privada</li><li>Al navegador</li></ul></div></section>
+<section class="pr-options">
+<p class="pr-kicker">Multijugador</p><h2>Tria la partida</h2>
+<form class="pr-rooms-form" id="lobby-form" novalidate>
+<label for="player-name">Sobrenom<input id="player-name" name="name" maxlength="24" autocomplete="nickname" required></label>
+<label for="capacity">Places disponibles si crees una sala<select id="capacity" data-min="4"><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7" selected>7</option></select></label>
+<button type="submit" class="primary" id="create-room">Crear sala privada</button>
+<hr class="pr-separator">
+<label for="room-code">Tens una invitació? <input id="room-code" name="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codi de 10 caràcters"></label>
+<button type="submit" id="join-room">Entrar a la sala</button>
+</form>
+</section>
+</div>
+<aside id="online-notes">
+<details class="game-panel pr-extra"><summary><strong>Com es juga?</strong></summary><p>Cartes, distàncies i reaccions: només el sheriff comença amb el rol visible.</p><p class="pr-help">Adaptació web no oficial amb disseny propi. Per jugar, compartiu només l’enllaç o el codi de la sala. El servidor conserva una partida temporalment; no és un desament permanent.</p></details>
+
+</aside>
+<section id="roster" class="game-panel" hidden>
+<div class="pr-room-top"><div><p class="pr-kicker">Sala privada</p><h2 id="room-title" tabindex="-1">BANG! · <span class="pr-room-code" data-room-code></span></h2></div><p class="pr-help" id="room-progress"></p></div>
+<ul id="room-players" aria-label="Jugadors de la sala"></ul>
+<div id="lobby-controls">
+<div class="pr-invite"><input id="invite-url" aria-label="Enllaç privat de la sala" readonly><button type="button" id="copy-invite">Copia la invitació</button></div>
+<p class="pr-help">Quan tothom estigui a punt, l’amfitrió pot iniciar la partida.</p>
+<div class="game-row"><button type="button" id="toggle-ready" aria-pressed="false">Estic a punt</button><button type="button" id="start-room" class="primary" hidden>Començar partida</button><button type="button" id="leave-room">Sortir de la sala</button></div>
+</div>
+<p id="board-menu" class="pr-help" hidden>Si tanques o recarregues la pàgina, torna-hi des d’aquesta mateixa pestanya per recuperar la plaça mentre la sala sigui activa.</p>
+</section>
+<section id="game-stage" hidden aria-labelledby="game-heading"><h2 id="game-heading" tabindex="-1">Partida de BANG!</h2><div id="game-board"></div></section>
+</main><footer class="pr-shell pr-footer">PoliRol · Adaptacions web no oficials</footer>
+</body></html>

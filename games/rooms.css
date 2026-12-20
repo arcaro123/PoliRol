@@ -1,0 +1,52 @@
+.pr-online .pr-shell { width:min(1220px,calc(100% - 34px)); }
+.pr-online [hidden] { display:none !important; }
+.pr-online .pr-lobby { width:100%;margin:0 0 18px; }
+.pr-online .pr-exhibit { align-self:stretch; }
+.pr-online .pr-lobby-photo { aspect-ratio:1.75;object-position:center; }
+.pr-online .pr-options > :where(p,h2) { margin-top:0; }
+.pr-online .pr-online-status {
+ margin:12px 0;padding:9px 13px;color:#d6e7c7;background:#1a2c20;
+ border:1px solid #6c8465;border-radius:10px;overflow-wrap:anywhere;min-height:44px;
+}
+.pr-online .pr-online-status.is-error { color:#ffe0d2;border-color:#c78475;background:#3d2824; }
+.pr-online .pr-rooms-form { display:grid;gap:12px; }
+.pr-online .pr-rooms-form label { display:grid;gap:4px;color:#e2ead7;font-size:.84rem;font-weight:650; }
+.pr-online :where(input,select) { border:1px solid #829371;color:#fff4da;background:#172b21;border-radius:8px;min-height:42px;padding:8px 11px;font:inherit;width:100%; }
+.pr-online :where(input,select):focus-visible,.pr-online button:focus-visible { outline:2px solid #ebc880;outline-offset:3px; }
+.pr-online button {
+ min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #809474;
+ padding:7px 12px;border-radius:9px;color:#f8edcf;background:#263a2d;font:700 .88rem/1.26 system-ui;cursor:pointer;
+}
+.pr-online button:hover:not(:disabled) { background:#3a503e;border-color:#ffe0a6; }
+.pr-online button:disabled { opacity:.54;cursor:not-allowed; }
+.pr-online button.primary { background:#ebc880;border-color:#f7d796;color:#182219; }
+.pr-online button.primary:hover:not(:disabled) { background:#ffe0a6; }
+.pr-online .game-row { display:flex;flex-wrap:wrap;gap:8px;align-items:center; }
+.pr-online .pr-room-top { display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap; }
+.pr-online .pr-room-top h2,.pr-online #game-heading { margin:0;color:#ffebbf;font:700 1.55rem/1.15 var(--pr-serif); }
+.pr-online .game-panel { padding:clamp(12px,2.4vw,20px);border:1px solid #72856a;border-radius:14px;background:#1b2b21;color:#f4ead1;min-width:0; }
+.pr-online .pr-options strong { color:inherit; }
+.pr-online #roster { margin:0 0 14px; }
+.pr-online #room-players { display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:10px 0; }
+.pr-online #room-players li { display:grid;gap:1px;border:1px solid #778971;border-radius:8px;padding:5px 9px;background:#253c30;font-size:.78rem; }
+.pr-online #room-players li strong { overflow-wrap:anywhere; }
+.pr-online #room-players li span { color:#e4b7a3; }
+.pr-online #room-players li .present { color:#cee7b1; }
+.pr-online .pr-room-code { color:#ffe1a3;font-family:ui-monospace,monospace;font-size:1.2rem;letter-spacing:.08em; }
+.pr-online .pr-invite { display:flex;gap:6px;align-items:center; }
+.pr-online .pr-invite input { flex:1;min-width:100px;font-size:.78rem; }
+.pr-online .pr-help { color:#c8d3c4;font-size:.83rem;margin:5px 0; }
+.pr-online .pr-back { display:inline-flex;align-items:center;gap:7px; }
+.pr-online .pr-muted-label { display:block;color:#c5d2c0;font-size:.82rem; }
+.pr-online .pr-separator { border:0;border-top:1px solid #68846755;margin:5px 0; }
+.pr-online #game-stage { margin-top:12px;min-width:0; }
+.pr-online #game-stage>h2 { margin-bottom:12px; }
+.pr-online .pr-extra { margin:14px 0; }
+.pr-online footer { padding-block:16px; }
+@media(max-width:700px){
+ .pr-online .pr-shell { width:calc(100% - 20px); }
+ .pr-online .pr-lobby .pr-exhibit-copy h2 { font-size:2rem; }
+ .pr-online .pr-invite { flex-wrap:wrap; }
+}
+
+.pr-online .pr-exhibit-copy h1 { font:700 clamp(2.2rem,4vw,3.8rem)/1 Georgia,serif;letter-spacing:-.045em;margin:.22em 0;color:#f9f0d9; }

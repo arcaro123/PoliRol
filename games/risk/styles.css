@@ -1,0 +1,47 @@
+.risk-game{--ink:#f5eddb;--muted:#bad0d0;--line:#c3dfd34d;--pane:#213b43;color:var(--ink);display:grid;gap:14px;min-width:0}
+.risk-game h3,.risk-game p{margin:0}
+.risk-game .risk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:4px 0 10px}
+.risk-game .risk-kicker{font-size:.77rem;letter-spacing:.17em;text-transform:uppercase;font-weight:800;color:#d9ede1}
+.risk-game .risk-sub{font-size:clamp(1rem,2.4vw,1.3rem);font-weight:750}
+.risk-game .risk-columns{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(13rem,1fr);align-items:start;gap:12px}
+.risk-game .risk-lineup,.risk-game .risk-toolbar,.risk-game .risk-bonuses,.risk-game .risk-cards{display:flex;flex-wrap:wrap;gap:7px}
+.risk-game .risk-player,.risk-game .risk-panel,.risk-game .risk-map-panel{border:1px solid var(--line);background:var(--pane);border-radius:11px;padding:10px;min-width:0}
+.risk-game .risk-player{border-left:4px solid var(--seat);flex:1 1 124px;display:grid;gap:3px}
+.risk-game .risk-current{box-shadow:0 0 0 1px var(--seat)}
+.risk-game .risk-player small,.risk-game .risk-help,.risk-game .risk-panel p{color:var(--muted);font-size:.86rem}
+.risk-game .risk-map-panel,.risk-game .risk-side,.risk-game .risk-panel{display:grid;gap:10px}
+.risk-game .risk-panel summary{cursor:pointer;font-weight:800}
+.risk-game .risk-panel details p,.risk-game .risk-panel summary~p{margin-top:8px}
+.risk-game button,.risk-game select,.risk-game input{min-height:42px}
+.risk-game button{border:1px solid #86a4a8;color:var(--ink);background:#19323a;border-radius:8px;padding:6px 9px;font:inherit;cursor:pointer}
+.risk-game button:hover:not(:disabled),.risk-game button.risk-active{background:#405b59;border-color:#e4dab3}
+.risk-game button:disabled{opacity:.57;cursor:default}
+.risk-game button.primary{background:#e2d6a5;color:#172128;font-weight:800}
+.risk-game button.primary:hover:not(:disabled){background:#f8eab9}
+.risk-game select,.risk-game input{color:var(--ink);background:#19323a;border:1px solid #86a4a8;border-radius:7px;padding:6px 8px;max-width:100%;font:inherit}
+.risk-game .risk-field{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;font-size:.84rem;font-weight:650}
+.risk-game .risk-field input{width:7ch}
+.risk-game .risk-map-scroll{overflow:auto;overscroll-behavior:contain}
+.risk-game svg{display:block;width:100%;min-width:610px}
+.risk-game svg .risk-link{stroke:#aeced0;stroke-width:2;opacity:.63}
+.risk-game svg .risk-link-bridge{stroke:#e5c47c;stroke-width:2;stroke-dasharray:6 5}
+.risk-game svg .risk-link-focus{stroke:#fff1b7;stroke-width:4}
+.risk-game svg .risk-node text{pointer-events:none;fill:#fff6e2;font-family:system-ui,sans-serif}
+.risk-game svg .risk-N{font-size:16px;font-weight:800}
+.risk-game svg .risk-ID{font-size:9px;font-weight:750;letter-spacing:.055em}
+.risk-game svg .risk-node.can-use{cursor:pointer}
+.risk-game svg .risk-node.can-use:hover path,.risk-game svg .risk-node.can-use:focus-visible path{stroke:#fff7cd;stroke-width:5}
+.risk-game svg .risk-node.picked path{fill:#63766a}
+.risk-game .risk-bonuses small{background:#142c34;border:1px solid var(--owner,var(--line));border-radius:6px;padding:3px 6px}
+.risk-game .risk-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+.risk-game .risk-region{display:grid;gap:4px;align-content:start}
+.risk-game .risk-region h3{margin:4px 0;font-size:.9rem}
+.risk-game .risk-region button{border-left:4px solid var(--owner);text-align:left;font-size:.8rem}
+.risk-game .risk-cards button{min-width:98px;text-align:left;display:grid;gap:3px;font-size:.86rem}
+.risk-game .risk-cards small{display:block;color:var(--muted);font-size:.72rem}
+.risk-game .risk-dice-row{display:flex;align-items:center;gap:6px}
+.risk-game .risk-dice-row strong{min-width:64px;font-size:.8rem}
+.risk-game .risk-die{border-radius:4px;min-width:1.75rem;text-align:center;padding:2px;color:#142a30;background:#fbca99;font-weight:850}
+.risk-game .defender .risk-die{background:#b4e4f6}
+@media(max-width:850px){.risk-game .risk-columns{grid-template-columns:minmax(0,1fr)}.risk-game .risk-side{display:contents}.risk-game .risk-map-panel{grid-row:2}.risk-game .risk-side>.risk-panel:first-child{grid-row:1}}
+@media(max-width:480px){.risk-game .risk-player{flex-basis:95px}.risk-game .risk-player small{font-size:.76rem}.risk-game .risk-head{display:grid;justify-content:stretch}}

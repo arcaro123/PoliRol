@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+ <defs><linearGradient id="t" x2="1" y2="1"><stop stop-color="#563327"/><stop offset="1" stop-color="#2a1c24"/></linearGradient><pattern id="g" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M0 0H27M0 0v27" fill="none" stroke="#fbc580" opacity=".13"/></pattern></defs>
+ <rect width="640" height="360" fill="url(#t)"/><rect width="640" height="360" fill="url(#g)"/><rect x="22" y="22" width="596" height="316" rx="18" stroke="#fbc580" stroke-opacity=".47" fill="none"/><circle cx="461" cy="178" r="134" fill="none" stroke="#fbc580" stroke-opacity=".32"/>
+ <path d="M79 196h160m-160 11h101" stroke="#fbc580" stroke-opacity=".35" stroke-width="2"/>
+ <text x="79" y="134" font-size="12" font-family="system-ui,sans-serif" letter-spacing="3.3" font-weight="700" fill="#fbc580">POLIROL · EN LÍNIA</text>
+ <text x="77" y="180" font-size="52" font-family="Georgia,serif" font-weight="700" fill="#fff3d3">BANG!</text>
+ <g transform="translate(-6,0)"><path d="M470 121 480 158 519 160 490 184 500 222 470 200 440 222 450 184 421 160 460 158Z" fill="#e1ae6b" stroke="#351c16" stroke-width="4"/><circle cx="470" cy="175" r="13" fill="#573627"/><path d="M306 258 Q392 212 559 244" fill="none" stroke="#d7a67f" stroke-opacity=".4" stroke-width="5"/><path d="M332 131h70v99h-70z" fill="#e5c193" stroke="#5d3d2c" stroke-width="3" transform="rotate(-13 348 185)"/><path d="m360 148 15 27-15 24-15-24z" fill="#873930" transform="rotate(-13 348 185)"/></g></svg>

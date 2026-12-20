@@ -1,0 +1,60 @@
+
+.bang-shell{display:grid;gap:12px;min-width:0;color:#f8ecd6;--bang-dark:#211612;--bang-panel:#322119;--bang-dim:#d4b8a0;--bang-gold:#ffcf80;font-family:system-ui,sans-serif}
+.bang-shell *{box-sizing:border-box}
+.bang-hero,.bang-role,.bang-command,.bang-hand-section,.bang-log{border:1px solid #81614b;border-radius:14px;background:var(--bang-panel);padding:clamp(12px,2.4vw,25px)}
+.bang-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;background:radial-gradient(ellipse at 86% 20%,#754529,transparent 58%),linear-gradient(145deg,#412c20,#2a1c17)}
+.bang-hero h2,.bang-seat-name strong{font-family:Georgia,serif}
+.bang-hero h2{color:#ffe1a6;font-size:clamp(2.4rem,8vw,4.7rem);line-height:1;margin:4px 0;letter-spacing:-.055em}
+.bang-hero p,.bang-shell h3,.bang-shell p{margin:0}
+.bang-eyebrow,.bang-role-name small{color:var(--bang-gold);font-weight:850;font-size:.67rem;letter-spacing:.13em}
+.bang-emblem{display:grid;place-items:center;aspect-ratio:1;width:clamp(45px,11vw,96px);border:1px solid #ca9b64;transform:rotate(12deg);border-radius:24%;font-size:clamp(2rem,7vw,5rem);color:#ffc476;text-shadow:0 3px #8f5121;background:#38271c}
+.bang-summary,.bang-row,.bang-seat-name{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px}
+.bang-pill{border-radius:99px;background:#1a110c;border:1px solid #9a7a5e;padding:.35rem .65rem;font-size:.77rem}
+.bang-role{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.bang-role-name{display:grid;min-width:120px;padding:8px 12px;border-radius:8px;border:1px solid #b68750;background:#4f3422}
+.bang-role-name strong{font:700 1.4rem Georgia,serif;color:#fbe2aa}
+.bang-role-copy{display:grid;flex:1 1 200px;gap:3px}
+.bang-muted{color:var(--bang-dim);font-size:.84rem}
+.bang-table{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:7px}
+.bang-seat{min-width:0;background:#2c201a;border:1px solid #885e43;border-radius:12px;padding:8px 10px;display:grid;align-content:start;gap:4px}
+.bang-seat.bang-current{border-color:var(--bang-gold);box-shadow:inset 0 0 0 1px #ffcf8044}
+.bang-seat.bang-eliminated{background:#211b19;color:#d0bfae}
+.bang-seat-name{justify-content:space-between;line-height:1.15}
+.bang-seat-name strong{overflow-wrap:anywhere}
+.bang-role-tag{font-size:.66rem;color:#ffe0a2;background:#4e3727;border-radius:99px;padding:3px 6px}
+.bang-character{font-weight:600;font-size:.75rem;color:#ebc7aa}
+.bang-seat meter{display:block;width:100%;height:13px;accent-color:#e7ad66}
+.bang-equipment{padding:0;margin:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px}
+.bang-equipment li{color:#d5e8e7;background:#193939;border:1px solid #527b7a;border-radius:5px;padding:2px 5px;font-size:.69rem}
+.bang-command,.bang-controls,.bang-selection,.bang-hand-section{display:grid;gap:8px;align-content:start}
+.bang-controls>button{justify-self:start}
+.bang-message{color:#ffe4ad}
+.bang-selection:empty{display:none}
+.bang-selection{background:#211612;border:1px solid #a87d56;border-radius:8px;padding:9px}
+.bang-shell button{min-height:44px;background:#422c20;color:#fff4de;border:1px solid #ac835e;border-radius:8px;padding:.44rem .75rem;cursor:pointer;font:inherit}
+.bang-shell button:hover:not(:disabled){background:#674329;border-color:#ffc978}
+.bang-shell button.bang-primary{background:#f4c77e;color:#2d1f15;border-color:#ffe5a7;font-weight:780}
+.bang-shell button.bang-primary:hover:not(:disabled){background:#ffe0a5}
+.bang-shell button:focus-visible,.bang-shell a:focus-visible{outline:2px solid #ffe4a3;outline-offset:3px}
+.bang-shell button:disabled{opacity:.53;cursor:default}
+.bang-hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr));gap:6px}
+.bang-shell .bang-card{min-height:117px;display:grid;align-content:start;text-align:start;gap:4px;line-height:1.2;background:#e8d4af;color:#3c2920;border:1px solid #f8e7bf;border-radius:9px;padding:7px;box-shadow:0 3px 5px #0005}
+.bang-shell button.bang-card:hover:not(:disabled),.bang-shell .bang-card.bang-marked{background:#fff1cf;border-color:#fcad58;color:#3c2920;box-shadow:0 0 0 2px #ffc576}
+.bang-shell .bang-card.bang-blue{background:#c9ded8;border-color:#abd5cb;color:#163835}
+.bang-shell .bang-card.bang-playable:not(.bang-marked){outline:1px solid #edb670}
+.bang-card-face{font-weight:850;font-size:.78rem}
+.bang-card-face.bang-red{color:#8f2f28}
+.bang-card-icon{height:1.3em;font:700 1.25rem/1 Georgia,serif;text-align:center}
+.bang-card small{font-size:.66rem}
+.bang-log{display:block;font-size:.85rem}
+.bang-log summary{cursor:pointer;font-weight:720}
+.bang-log ol{margin:6px 0 0;padding-inline-start:24px;color:var(--bang-dim)}
+.bang-log p{margin-top:.5em}
+.bang-log a{color:var(--bang-gold)}
+@media(max-width:500px){
+ .bang-table{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bang-seat-name{display:grid;justify-items:start;gap:3px}
+ .bang-hand{grid-template-columns:repeat(auto-fill,minmax(min(100%,84px),1fr))}
+ .bang-shell .bang-card{min-height:102px;padding:6px}
+ .bang-card small{font-size:.61rem}
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+ <defs><linearGradient id="t" x2="1" y2="1"><stop stop-color="#486439"/><stop offset="1" stop-color="#24372b"/></linearGradient><pattern id="g" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M0 0H27M0 0v27" fill="none" stroke="#f2d896" opacity=".13"/></pattern></defs>
+ <rect width="640" height="360" fill="url(#t)"/><rect width="640" height="360" fill="url(#g)"/><rect x="22" y="22" width="596" height="316" rx="18" stroke="#f2d896" stroke-opacity=".47" fill="none"/><circle cx="461" cy="178" r="134" fill="none" stroke="#f2d896" stroke-opacity=".32"/>
+ <path d="M79 196h160m-160 11h101" stroke="#f2d896" stroke-opacity=".35" stroke-width="2"/>
+ <text x="79" y="134" font-size="12" font-family="system-ui,sans-serif" letter-spacing="3.3" font-weight="700" fill="#f2d896">POLIROL · EN LÍNIA</text>
+ <text x="77" y="180" font-size="38" font-family="Georgia,serif" font-weight="700" fill="#fff3d3">Carcassonne</text>
+ <g transform="translate(-6,0)"><path d="M299 247 C410 226 396 119 544 156" stroke="#ebd39a" stroke-width="14" fill="none"/><path d="M350 184 369 137 402 137 402 105 424 105 424 143 465 139 483 118 514 136 514 184Z" fill="#dcbd87" stroke="#624e36" stroke-width="4"/><path d="M388 181v-21h13v21m57 0v-18h12v18" stroke="#705837" stroke-width="4"/><circle cx="499" cy="219" r="12" fill="#416d4a"/><circle cx="520" cy="232" r="15" fill="#365943"/><circle cx="536" cy="220" r="9" fill="#557544"/></g></svg>
