@@ -47,9 +47,16 @@ function tile(def,r,meeple,marks=[]){
 export function render(root,v,ctx){
  if(!v)return;
  const old=root.querySelector('.ccn-scroll');let m=memory.get(root);
- if(!m){m={rotation:0,round:null,size:58,left:null,top:null};memory.set(root,m)}
- if(old){m.left=old.scrollLeft;m.top=old.scrollTop}
- if(m.round!==v.round){m.round=v.round;m.rotation=0}
+ if(!m){
+  m={rotation:0,round:null,size:58,camera:null,geometry:null,scores:null,gains:null,fitIndex:0};
+  memory.set(root,m);
+ }
+ if(old)rememberCamera(old,m);
+ if(m.round!==v.round){m.round=v.round;m.rotation=0;m.fitIndex=0}
+ const updated=m.scores?v.scores.map((n,i)=>n-(m.scores[i]??n)):[];
+ if(updated.some(n=>n>0))m.gains=updated;
+ else if(m.scores&&v.phase==='meeple')m.gains=null;
+ m.scores=[...v.scores];
  const own=v.turn===ctx.seat;
  const component=el('section','ccn'),status=el('p','ccn-status');
  status.setAttribute('role','status');
@@ -61,12 +68,27 @@ export function render(root,v,ctx){
   p.style.setProperty('--seat',COLORS[i]);p.append(el('strong','',v.players[i]),el('span','',v.scores[i]+' pts · '+v.stock[i]+' meeples'));roster.append(p);
  }
  const wait=v.tile!==null&&v.phase==='place'&&own;
- function draw(){
+ function draw(focus){
   root.replaceChildren(component);
   component.replaceChildren(status,roster);
   const controls=el('div','ccn-controls'),preview=el('div','ccn-preview'),col=el('div','ccn-options');
   const onClaim=own&&v.phase==='meeple';const claimTile=onClaim&&v.board.find(p=>v.last&&p.x===v.last.x&&p.y===v.last.y);
-  if(wait){preview.append(tile(v.tiles[v.tile],m.rotation));col.append(el('strong','','Llosa nova'),button('↶ Gira',()=>{m.rotation=(m.rotation+3)%4;saveScroll();draw()}),button('Gira ↷',()=>{m.rotation=(m.rotation+1)%4;saveScroll();draw()}))}
+  const spots=wait?v.options.filter(p=>p.rotations.includes(m.rotation)):[];
+  function rotate(amount,focusId){saveCamera();m.rotation=(m.rotation+amount+4)%4;m.fitIndex=0;draw(focusId)}
+  if(wait){
+   preview.append(tile(v.tiles[v.tile],m.rotation));
+   const left=button('↶ Gira',()=>rotate(-1,'left')),right=button('Gira ↷',()=>rotate(1,'right'));
+   left.dataset.ccnControl='left';right.dataset.ccnControl='right';
+   col.append(el('strong','','Llosa nova'),left,right);
+   const fitText=spots.length===1?'1 encaix amb aquest gir.':spots.length+' encaixos amb aquest gir.';
+   const hint=el('p','ccn-placement-hint',spots.length?fitText+' Tria un + del tauler.':'Cap encaix amb aquest gir. Gira la llosa per trobar-ne un.');
+   col.append(hint);
+   if(!spots.length){
+    const fits=v.options.flatMap(p=>p.rotations);
+    const jump=[1,2,3].find(n=>fits.includes((m.rotation+n)%4));
+    if(jump)col.append(button('Gira fins a un encaix',()=>rotate(jump,'right'),'primary'));
+   }
+  }
   else if(claimTile){
    const def=v.tiles[claimTile.t];
    preview.append(tile(def,claimTile.r,null,v.claims));
@@ -88,9 +110,18 @@ export function render(root,v,ctx){
   }else col.append(el('strong','',v.phase==='finished'?'Resultat final':'Tauler compartit'));
   col.append(el('small','ccn-muted',(v.phase==='finished'?'Puntuació final':v.remaining+' lloses al munt')+' · '+v.discarded+' descartades'));
   if(preview.childElementCount)controls.append(preview);controls.append(col);component.append(controls);
+  if(m.gains?.some(n=>n>0)){
+   const scoring=el('p','ccn-scoring','Punts d’aquesta jugada: '+m.gains.flatMap((n,i)=>n>0?[v.players[i]+' +'+n]:[]).join(' · '));
+   scoring.setAttribute('role','status');component.append(scoring);
+  }
   const scroll=el('div','ccn-scroll');scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Tauler de llosetes; desplaça’t per explorar');scroll.tabIndex=0;
-  const board=el('div','ccn-board'),coords=wait?[...v.board,...v.options]:v.board;
-  const minX=Math.min(...coords.map(p=>p.x))-1,maxX=Math.max(...coords.map(p=>p.x))+1,minY=Math.min(...coords.map(p=>p.y))-1,maxY=Math.max(...coords.map(p=>p.y))+1;
+  const board=el('div','ccn-board'),coords=wait?[...v.board,...v.options]:v.board, nav=el('div','ccn-map-tools');
+  component.append(nav,scroll);scroll.append(board);
+  // Margins let the user center any tile, even one on the edge of a small board.
+  const padX=Math.ceil(scroll.clientWidth/(2*m.size))+2,padY=Math.ceil(scroll.clientHeight/(2*m.size))+2;
+  const minX=Math.min(...coords.map(p=>p.x))-padX,maxX=Math.max(...coords.map(p=>p.x))+padX;
+  const minY=Math.min(...coords.map(p=>p.y))-padY,maxY=Math.max(...coords.map(p=>p.y))+padY;
+  m.geometry={x:minX,y:minY,size:m.size};
   board.style.width=(maxX-minX+1)*m.size+'px';board.style.height=(maxY-minY+1)*m.size+'px';board.style.setProperty('--tile',m.size+'px');
   function place(n,p){n.style.left=(p.x-minX)*m.size+'px';n.style.top=(p.y-minY)*m.size+'px';board.append(n)}
   for(const p of v.board){
@@ -98,18 +129,21 @@ export function render(root,v,ctx){
    e.setAttribute('aria-label','Llosa '+p.x+', '+p.y+(p.m?' · '+v.players[p.m.seat]:''));e.setAttribute('role','img');
    e.append(tile(v.tiles[p.t],p.r,p.m,onClaim&&claimTile===p?v.claims:[]));place(e,p);
   }
-  if(wait)for(const p of v.options){
-   const legal=p.rotations.includes(m.rotation);
-   const b=button(legal?'+':'↻',()=>{
-    if(legal){ctx.send({type:'place',x:p.x,y:p.y,r:m.rotation})}
-    else{m.rotation=p.rotations[0];saveScroll();draw()}
-   },'ccn-cell ccn-place'+(legal?'':' rotate'));
-   b.setAttribute('aria-label',(legal?'Col·loca a ':'Gira per encaixar a ')+p.x+', '+p.y);place(b,p);
+  if(wait)for(const p of spots){
+   const b=button('+',()=>ctx.send({type:'place',x:p.x,y:p.y,r:m.rotation}),'ccn-cell ccn-place');
+   b.setAttribute('aria-label','Col·loca la llosa a '+p.x+', '+p.y);place(b,p);
   }
-  const nav=el('div','ccn-map-tools');
-  nav.append(button('− Zoom',()=>resize(-10),'',m.size<=38),button('+ Zoom',()=>resize(10),'',m.size>=88),button('Centra',()=>centre(scroll,board)));
-  component.append(nav,scroll);scroll.append(board);
-  if(m.left===null)centre(scroll,board);else{scroll.scrollLeft=m.left;scroll.scrollTop=m.top}
+  const out=button('− Zoom',()=>resize(-10,'out'),'',m.size<=38),into=button('+ Zoom',()=>resize(10,'in'),'',m.size>=88);
+  out.dataset.ccnControl='out';into.dataset.ccnControl='in';
+  const recent=v.last??{x:0,y:0};
+  nav.append(out,into,button(v.last?'Centra l’última jugada':'Centra la llosa inicial',()=>{
+   m.camera={x:recent.x+.5,y:recent.y+.5};setCamera(scroll,m);
+  }));
+  if(wait&&spots.length)nav.append(button('Mostra un encaix',()=>{
+   const p=spots[m.fitIndex++%spots.length];m.camera={x:p.x+.5,y:p.y+.5};setCamera(scroll,m);
+  }));
+  if(!m.camera)m.camera={x:recent.x+.5,y:recent.y+.5};
+  setCamera(scroll,m);
   const detail=el('details','ccn-rules'),summary=el('summary','','Com es juga');
   detail.append(summary,el('p','','Col·loca la llosa tocant una altra: ciutat amb ciutat, camí amb camí i camp amb camp. A continuació, pots posar un meeple en una zona lliure de la llosa nova.'));
   detail.append(el('p','','Els camins complets donen 1 punt per llosa; les ciutats completes, 2 per llosa i escut; els monestirs, 9 quan tenen les vuit lloses veïnes. El jugador amb més meeples en rep els punts, i si hi ha empat puntuen tots els empatats.'));
@@ -117,9 +151,24 @@ export function render(root,v,ctx){
   const log=el('details','ccn-rules'),logList=el('ul');for(const line of [...v.events].reverse())logList.append(el('li','',line));
   log.append(el('summary','','Registre de punts'),v.events.length?logList:el('p','','Encara no s’ha puntuat cap zona.'));
   component.append(detail,log);
+  if(focus){
+   const next=component.querySelector('[data-ccn-control="'+focus+'"]');
+   if(next?.disabled)nav.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+   else next?.focus({preventScroll:true});
+  }
  }
- function saveScroll(){const sc=component.querySelector('.ccn-scroll');if(sc){m.left=sc.scrollLeft;m.top=sc.scrollTop}}
- function resize(amount){m.size=Math.max(38,Math.min(88,m.size+amount));m.left=m.top=null;draw()}
- function centre(scroll,board){scroll.scrollLeft=Math.max(0,(board.offsetWidth-scroll.clientWidth)/2);scroll.scrollTop=Math.max(0,(board.offsetHeight-scroll.clientHeight)/2)}
+ function saveCamera(){const sc=component.querySelector('.ccn-scroll');if(sc)rememberCamera(sc,m)}
+ function resize(amount,focus){saveCamera();m.size=Math.max(38,Math.min(88,m.size+amount));draw(focus)}
  draw();
+}
+
+function rememberCamera(scroll,m){
+ if(!m.geometry)return;
+ const g=m.geometry;
+ m.camera={x:g.x+(scroll.scrollLeft+scroll.clientWidth/2)/g.size,y:g.y+(scroll.scrollTop+scroll.clientHeight/2)/g.size};
+}
+function setCamera(scroll,m){
+ if(!m.geometry||!m.camera)return;
+ scroll.scrollLeft=(m.camera.x-m.geometry.x)*m.geometry.size-scroll.clientWidth/2;
+ scroll.scrollTop=(m.camera.y-m.geometry.y)*m.geometry.size-scroll.clientHeight/2;
 }

@@ -35,13 +35,37 @@ function chooseDice(parent,label,n,preferred){
  for(let i=1;i<=n;i++){const o=$('option',i+' '+(i===1?'dau':'daus'));o.value=i;el.append(o)}
  el.value=String(Math.min(n,Math.max(1,preferred??n)));field.append(el);parent.append(field);return el;
 }
+function clearSelection(ui){
+ ui.from=null;ui.to=null;ui.attackDice=null;ui.repeatAttack=false;ui.announced=null;
+}
+function reconcileSelection(ui,view,seat){
+ const {board,map,pending,phase,turn,roll}=view;
+ const turnKey=view.turnNumber+':'+turn;
+ const sameTurn=ui.turn===turnKey,oldPhase=ui.phase;
+ const attackContinuity=sameTurn&&turn===seat&&(oldPhase==='attack'||oldPhase==='defend')&&(phase==='attack'||phase==='defend');
+ if(!sameTurn||(oldPhase!==phase&&!attackContinuity))clearSelection(ui);
+ ui.phase=phase;ui.turn=turnKey;
+ if(phase==='defend'&&turn===seat&&pending){
+  ui.from=pending.from;ui.to=pending.to;ui.attackDice=pending.dice;
+  ui.repeatAttack=false;ui.announced=null;
+ }else if(phase==='attack'&&turn===seat&&ui.from){
+  const origin=board[ui.from],target=board[ui.to];
+  if(!origin||origin.owner!==seat||origin.troops<2){clearSelection(ui);return}
+  if(ui.to&&(!target||target.owner===seat||!map[ui.from]?.neighbors.includes(ui.to))){
+   clearSelection(ui);return;
+  }
+  const route=roll?.from===ui.from&&roll?.to===ui.to;
+  const a=ui.announced;
+  const newResult=a&&a.from===ui.from&&a.to===ui.to&&(origin.troops!==a.originTroops||target?.troops!==a.targetTroops);
+  if(route&&(oldPhase==='defend'&&sameTurn||newResult)){ui.repeatAttack=true;ui.announced=null}
+ }
+}
 export function render(root,view,ctx){
- if(!view){root.replaceChildren();return}
+ if(!view){caches.delete(root);root.replaceChildren();return}
  const {board,map,players,hand,pending,phase,turn,winner}=view,seat=ctx.seat;
  let ui=caches.get(root);
  if(!ui){ui={phase:null,turn:null,from:null,to:null,mode:'map',cards:[]};caches.set(root,ui)}
- const turnKey=view.turnNumber+':'+turn;
- if(ui.turn!==turnKey||ui.phase!==phase){ui.from=null;ui.to=null;ui.phase=phase;ui.turn=turnKey}
+ reconcileSelection(ui,view,seat);
  ui.cards=ui.cards.filter(id=>hand.some(c=>c.id===id));
  const priorScroll=root.querySelector('.risk-map-scroll')?.scrollLeft??ui.mapScroll??0;
  ui.mapScroll=priorScroll;
@@ -61,10 +85,12 @@ export function render(root,view,ctx){
   if(!possible(id))return;
   if(phase==='setup'||phase==='reinforce'){ui.to=id;draw();return}
   if(!ui.from){ui.from=id;ui.to=null;draw();return}
-  if(id===ui.from){ui.from=null;ui.to=null;draw();return}
+  if(id===ui.from){clearSelection(ui);draw();return}
   const connected=map[ui.from].neighbors.includes(id);
   const target=connected&&(phase==='fortify'?own(id):!own(id));
-  if(target)ui.to=id;else if(own(id)){ui.from=id;ui.to=null}
+  if(target){
+   if(ui.to!==id){ui.repeatAttack=false;ui.announced=null;ui.to=id}
+  }else if(own(id)){clearSelection(ui);ui.from=id}
   draw();
  }
  const wrap=$('section','','risk-game');
@@ -80,7 +106,7 @@ export function render(root,view,ctx){
  const table=$('section','','risk-map-panel');
  const toolbar=$('div','','risk-toolbar');
  toolbar.append(btn('Mapa',()=>{ui.mode='map';draw()},ui.mode==='map'?'risk-active':''),btn('Llista de territoris',()=>{ui.mode='list';draw()},ui.mode==='list'?'risk-active':''));
- if(ui.from||ui.to)toolbar.append(btn('Neteja selecció',()=>{ui.from=null;ui.to=null;draw()}));
+ if(phase!=='defend'&&(ui.from||ui.to))toolbar.append(btn('Neteja selecció',()=>{clearSelection(ui);draw()}));
  table.append(toolbar);
  if(ui.mode==='map'){
   const scroll=$('div','','risk-map-scroll');
@@ -138,6 +164,10 @@ export function render(root,view,ctx){
  const right=$('div','','risk-side');
  const controls=$('section','','risk-panel');
  controls.append($('h3',phases[phase]));
+ if(phase==='setup'){
+  const pendingTotal=view.setup.reduce((sum,n)=>sum+n,0);
+  controls.append($('p','Tropes inicials pendents: '+view.setup[seat]+' teves · '+pendingTotal+' en total.'));
+ }
  const describe=(id)=>id?map[id].name:'Cap';
  if(winner!==null)controls.append($('p','Victòria de '+players[winner].name+'! El mapa ja és complet.'));
  else if(defending){
@@ -150,7 +180,7 @@ export function render(root,view,ctx){
  else{
   controls.append($('p',summaries[phase]??''));
   if(phase==='setup'){
-   controls.append($('p','Et queden '+view.setup[seat]+' tropes per desplegar.'));
+   controls.append($('p','Al torn, posa una tropa en un territori teu. Fixa’t en els territoris que toquen una zona rival.'));
    controls.append(btn(ui.to?'Afegeix 1 a '+describe(ui.to):'Tria un territori teu',()=>send({type:'setup',to:ui.to}),'primary',!ui.to));
   }else if(phase==='reinforce'){
    controls.append($('p','Tropes pendents: '+view.reinforce+(hand.length>=5?' · Bescanvi obligatori.':'')));
@@ -163,8 +193,14 @@ export function render(root,view,ctx){
    controls.append($('p','Origen: '+describe(ui.from)),$('p','Destinació: '+describe(ui.to)));
    if(ui.from&&ui.to){
     if(phase==='attack'){
-     const d=chooseDice(controls,'Atac',Math.min(3,board[ui.from].troops-1));
-     controls.append(btn('Anuncia l’atac',()=>send({type:'attack',from:ui.from,to:ui.to,dice:Number(d.value)}),'primary'));
+     const d=chooseDice(controls,'Atac',Math.min(3,board[ui.from].troops-1),ui.attackDice);
+     d.addEventListener('change',()=>{ui.attackDice=Number(d.value)});
+     controls.append(btn(ui.repeatAttack?'Torna a tirar':'Anuncia l’atac',()=>{
+      const {from,to}=ui,dice=Number(d.value);
+      ui.attackDice=dice;
+      ui.announced={from,to,originTroops:board[from].troops,targetTroops:board[to].troops};
+      return send({type:'attack',from,to,dice});
+     },'primary'));
     }else{
      const n=integer(controls,'Tropes a moure',1,board[ui.from].troops-1,1);
      controls.append(btn('Mou i acaba el torn',()=>send({type:'fortify',from:ui.from,to:ui.to,count:Number(n.value)}),'primary'));

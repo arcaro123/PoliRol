@@ -21,7 +21,7 @@ const params=new URLSearchParams(location.search);
 const joinCode=(params.get('sala')||'').trim().toUpperCase();
 const KEY='polirol.room.v1:'+game;
 let ticket=null,room=null,revision=-1,pollTimer,wait=1700,busy=false,closed=false,stamp='',renderGame=null;
-let copyingTimer=0,netError=false,epoch=0;
+let copyingTimer=0,netError=false,epoch=0,lastOnline=0;
 const prefix='Tria un sobrenom i convida els altres jugadors.';
 const sendStatus=(text,bad=false)=>{status.textContent=text;status.classList.toggle('is-error',bad)};
 
@@ -34,7 +34,15 @@ if(/^[A-F0-9]{10}$/.test(joinCode)){
  codeInput.value=joinCode;
  $('create-room').classList.remove('primary');$('join-room').classList.add('primary');
 }
-codeInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('lobby-form').requestSubmit($('join-room'))}});
+const form=$('lobby-form');
+const cleanedCode=()=>codeInput.value.trim().toUpperCase().replace(/[-\s]/g,'');
+const validCode=value=>/^[A-F0-9]{10}$/.test(value);
+for(const field of [nameInput,codeInput])field.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||e.isComposing||e.defaultPrevented)return;
+ if(field===codeInput||validCode(joinCode)||validCode(cleanedCode())){
+  e.preventDefault();if(!busy)form.requestSubmit($('join-room'));
+ }
+});
 function saveTicket(){try{if(ticket)sessionStorage.setItem(KEY,JSON.stringify(ticket));else sessionStorage.removeItem(KEY)}catch{}}
 function rememberName(){try{localStorage.setItem('polirol.nickname.v1',nameInput.value.trim())}catch{}}
 function setButtons(){
@@ -47,11 +55,20 @@ function setButtons(){
  }
  stage.setAttribute('aria-busy',String(busy));
 }
+async function warmServer(){
+ if(Date.now()-lastOnline<30000)return;
+ sendStatus('Connectant al servidor. Si està adormit, pot trigar prop d’un minut.');
+ const check=await fetch(BASE,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(75000)});
+ if(!check.ok||!(await check.json()).ok)throw new Error('El servidor no està disponible. Torna-ho a provar.');
+ lastOnline=Date.now();
+}
 async function request(m){
+ if(m.op==='create'||m.op==='join')await warmServer();
  const response=await fetch(BASE,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
-  credentials:'omit',signal:AbortSignal.timeout(32000),body:JSON.stringify(m)});
+  credentials:'omit',signal:AbortSignal.timeout(m.op==='state'?75000:32000),body:JSON.stringify(m)});
  let data;try{data=await response.json()}catch{throw new Error('El servidor no ha respost correctament.')}
  if(!response.ok||!data?.ok)throw Object.assign(new Error(data?.message||'No s’ha pogut connectar a la sala.'),{code:data?.code});
+ lastOnline=Date.now();
  return data;
 }
 function reset(){
@@ -78,6 +95,17 @@ function renderRoster(){
  const link=new URL(location.pathname,location.origin);link.searchParams.set('sala',room.code);invite.value=link.href;
  $('lobby-controls').hidden=room.started;
  $('board-menu').hidden=!room.started;
+ const defenseNotice=$('defense-notice');
+ if(defenseNotice){
+  const pending=room.autoWaiting,recent=room.autoEvent;
+  const text=!room.autoDefense?'':pending
+   ?'Esperant '+pending.name+' · defensa automàtica en '+pending.seconds+' s si no reconnecta.'
+   :recent&&recent.revision===room.revision
+    ?(recent.kind==='risk'?'S’ha resolt la defensa amb els daus disponibles de ':'S’ha continuat sense resposta de ')+recent.name+'.'
+    :'Defenses automàtiques activades si algú es desconnecta durant una resposta.';
+  defenseNotice.hidden=!text;
+  if(defenseNotice.textContent!==text)defenseNotice.textContent=text;
+ }
  $('room-progress').textContent=room.started?'Partida en curs':`${room.players.length} de ${room.capacity} places · mínim ${capacity.dataset.min} per començar`;
 }
 function apply(next){
@@ -142,14 +170,14 @@ connectBtn.addEventListener('click',async()=>{
  }catch{invite.focus();invite.select();connectBtn.textContent='Copia l’enllaç seleccionat'}
  copyingTimer=setTimeout(()=>{connectBtn.textContent='Copia la invitació'},2400);
 });
-$('lobby-form').addEventListener('submit',e=>{
+form.addEventListener('submit',e=>{
  e.preventDefault();
  const create=e.submitter?.id==='create-room';
  const name=nameInput.value.trim();
- const code=codeInput.value.trim().toUpperCase().replace(/[-\s]/g,'');
+ const code=cleanedCode();
  if(!name){nameInput.focus();sendStatus('Escriu un sobrenom.',true);return}
- if(!create&&!/^[A-F0-9]{10}$/.test(code)){codeInput.focus();sendStatus('Escriu el codi de deu caràcters.',true);return}
- change(create?{op:'create',name,capacity:Number(capacity.value)}:{op:'join',name,code});
+ if(!create&&!validCode(code)){codeInput.focus();sendStatus('Escriu el codi de deu caràcters.',true);return}
+ change(create?{op:'create',name,capacity:Number(capacity.value),autoDefense:$('auto-defense')?.checked===true}:{op:'join',name,code});
 });
 readyBtn.addEventListener('click',()=>room&&change({op:'ready',ready:!room.players[room.seat].ready}));
 startBtn.addEventListener('click',()=>room&&change({op:'start'}));
@@ -162,10 +190,10 @@ window.addEventListener('pagehide',()=>{
 });
 window.addEventListener('pageshow',e=>{if(e.persisted){closed=false;poll()}});
 try{
- const g=await import('./'+game+'/ui.js?v=1');
+ const g=await import('./'+game+'/ui.js?v=2');
  if(typeof g.render!=='function')throw Error('Missing game renderer');
  renderGame=g.render;
- const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./'+game+'/styles.css?v=1';document.head.append(sheet);
+ const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./'+game+'/styles.css?v=2';document.head.append(sheet);
  if(ticket){sendStatus('Recuperant la teva plaça…');poll()}
  else sendStatus(joinCode?'Invitació preparada. Escriu el sobrenom i entra.':prefix);
 }catch{

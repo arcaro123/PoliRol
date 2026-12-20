@@ -50,3 +50,6 @@
 }
 
 .pr-online .pr-exhibit-copy h1 { font:700 clamp(2.2rem,4vw,3.8rem)/1 Georgia,serif;letter-spacing:-.045em;margin:.22em 0;color:#f9f0d9; }
+
+.pr-online .pr-rooms-form .pr-defense-setting{display:flex;align-items:center;gap:8px;cursor:pointer}
+.pr-online .pr-defense-setting input{width:20px;min-height:20px;flex:none;accent-color:#ebc880}
