@@ -125,3 +125,9 @@ body[data-polirol-art] :where(.pr-game-top,.pr-topbar) { border-bottom-color:var
   .pr-card .pr-cover img,.pr-sprite::before { transition:none; }
   .pr-card:hover .pr-cover img,.pr-card:hover .pr-sprite::before { transform:none; }
 }
+
+/* Catalogue crops keep each illustration's focal point in view on narrow cards. */
+#group-games [data-game="bang"] .pr-cover img { object-position:32% center; }
+#group-games [data-game="carcassonne"] .pr-cover img { object-position:54% center; }
+#group-games [data-game="risk"] .pr-cover img { object-position:55% center; }
+#group-games [data-game="kronos"] .pr-cover img { object-position:45% center; }
