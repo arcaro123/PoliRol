@@ -13,53 +13,104 @@ export function render(root,v,ctx){
  preferences.set(root,stored);
  const scrollLeft=root.querySelector('.bang-own-hand')?.scrollLeft??0;
  const allowedResponse=Boolean(q&&q.to===seat&&!v.winner);
- const shell=E('div','','bang-shell'),hero=E('div','','bang-hero');
- const k=E('div','','bang-intro');k.append(E('small','TAULA DE POLIROL','bang-eyebrow'),E('h2','BANG!'));
- hero.append(k,E('div','✦','bang-emblem'));
- const glyph=hero.lastElementChild;glyph.setAttribute('aria-hidden','true');
- shell.append(hero);
- const summary=E('div','','bang-summary');
- summary.append(E('span','Torn '+v.turnNumber+' · '+who(v.turn),'bang-pill'),E('span','Pila '+v.deck+' · Descarts '+v.discard,'bang-pill'));
- if(v.top)summary.append(E('span','Últim: '+v.top.name+' '+v.top.face,'bang-pill bang-last-discard'));
- hero.append(summary);
- const layout=E('div','','bang-layout'), play=E('div','','bang-play'), side=E('div','','bang-side');
+ const shell=E('div','','bang-shell bang-felt-layout');
+ const play=E('div','','bang-play'), side=E('div','','bang-side');
+ const arena=E('section','','bang-arena');
+ arena.setAttribute('aria-label','Taula de BANG!');
+ arena.append(E('div','','bang-felt'));
+ const tableStatus=E('div','','bang-table-status');
+ tableStatus.append(E('span','Torn '+v.turnNumber+' · '+who(v.turn),'bang-pill'));
+ arena.append(tableStatus);
+ const bank=E('div','','bang-bank');
+ const deckStack=E('div','','bang-pile');deckStack.append(E('span','✦','bang-deck-back'),E('span','Pila · '+v.deck));
+ const trash=E('div','','bang-pile');
+ const faceCard=E('span',v.top?v.top.face+' '+v.top.icon:'–','bang-discard-face'+(v.top?.red?' bang-red':''));
+ if(v.top)faceCard.title=v.top.name;
+ trash.append(faceCard,E('span','Descarts · '+v.discard));
+ if(v.top)trash.append(E('small',v.top.name,'bang-last-discard'));
+ bank.append(deckStack,trash);arena.append(bank);
+ const portraitSpec={
+  'Bart Cassidy':[0,'#52756d','#a15d38'],'Black Jack':[1,'#75506c','#914d3b'],
+  'Calamity Janet':[2,'#9b6150','#63516e'],'El Gringo':[0,'#756159','#37635c'],
+  'Jesse Jones':[1,'#607b84','#446458'],'Jourdonnais':[3,'#816141','#56656c'],
+  'Kit Carlson':[0,'#7d6a53','#515b83'],'Lucky Duke':[2,'#9d6947','#ad5d50'],
+  'Paul Regret':[3,'#635d7e','#875846'],'Pedro Ramirez':[0,'#996a44','#9b6e52'],
+  'Rose Doolan':[2,'#6a5364','#ae5b4c'],'Sid Ketchum':[1,'#64684f','#796260'],
+  'Slab the Killer':[0,'#78544d','#5f6b55'],'Suzy Lafayette':[2,'#9b5b69','#5b6d84'],
+  'Vulture Sam':[3,'#6c7051','#866242'],'Willy the Kid':[1,'#6b6360','#7e5141']
+ };
+ function portrait(character,dead){
+  const [cut,bg,coat]=portraitSpec[character]??[0,'#796554','#705537'];
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');
+  function shape(tag,attrs){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);svg.append(n)}
+  shape('circle',{cx:16,cy:16,r:16,fill:bg});
+  shape('path',{d:'M2 32 Q4 24 11 22 L12 18 L20 18 L21 22 Q28 24 30 32Z',fill:coat});
+  if(cut===2)shape('path',{d:'M7 25 Q7 9 10 8 L22 8 Q27 13 25 25 L20 23 H11Z',fill:'#563426'});
+  shape('ellipse',{cx:16,cy:15.5,rx:5.7,ry:7,fill:'#efd2a3'});
+  shape('path',{d:'M11 21 L16 29 L21 21 L20 25 L16 32 L9 27Z',fill:'#38291f'});
+  const hat=['M6 12 9 10 11 4 19 4 22 10 27 12 24 14 H7Z','M5 12 10 10 10 6 13 4 21 5 23 10 27 11 26 14 H6Z',
+   'M6 13 9 11 13 5 19 4 22 10 27 10 25 13 10 15Z','M6 11 10 9 12 5 20 5 22 9 26 11 26 13 H6Z'][cut];
+  shape('path',{d:hat,fill:'#2b211b',stroke:'#e9be8c','stroke-width':.45});
+  shape('path',{d:'M11 10 Q16 11 22 9',fill:'none',stroke:'#ba8b5d','stroke-width':1.2});
+  if(dead)shape('path',{d:'M7 7 25 25M25 7 7 25',fill:'none',stroke:'#f8ddc0','stroke-width':2.4});
+  return svg;
+ }
+ const around={
+  4:[[14,56],[50,19],[86,56]],
+  5:[[14,65],[29,19],[71,19],[86,65]],
+  6:[[13,67],[21,25],[50,19],[79,25],[87,67]],
+  7:[[13,74],[14,33],[37,19],[63,19],[86,33],[87,74]]
+ };
+ const positions=around[v.p.length]??around[7],spots=new Map(),seating=E('div','','bang-table');
+ for(const rival of v.p){
+  const own=rival.seat===seat;
+  const spot=E('article','','bang-seat'+(own?' bang-self':'')+(rival.seat===v.turn?' bang-current':'')+(q?.to===rival.seat?' bang-waiting':'')+(rival.dead?' bang-eliminated':''));
+  const anchor=p?(rival.seat-seat+v.p.length)%v.p.length:rival.seat;
+  const pos=anchor===0?[50,84]:positions[anchor-1];
+  spot.style.setProperty('--x',pos[0]+'%');spot.style.setProperty('--y',pos[1]+'%');
+  const name=E('div','','bang-seat-name');
+  const mark=E('span','','bang-avatar');mark.setAttribute('aria-hidden','true');mark.append(portrait(rival.character,rival.dead));
+  const playerLabel=E('strong',rival.name+(own?' · Tu':''));playerLabel.title=playerLabel.textContent;name.append(mark,playerLabel);
+  if(rival.role)name.append(E('small',rival.role,'bang-role-tag'));
+  spot.append(name,E('p',rival.character,'bang-character'));
+  const stats=rival.dead?'Fora de joc':Math.max(0,rival.hp)+'/'+rival.max+' ♥'+(rival.distance!==null&&!own?' · dist. '+rival.distance:'');
+  const statNode=E('p',stats,'bang-muted bang-seat-stats');
+  const eq=rival.table.map(c=>c.name).join(', ');
+  if(eq){const shown=E('span',' · ◈','bang-equipment-note');shown.title=eq;shown.setAttribute('aria-label','Equipament: '+eq);statNode.append(shown)}
+  spot.append(statNode);
+  if(!own&&!rival.dead){
+   const closed=E('div','','bang-closed-hand');closed.setAttribute('aria-label',rival.count+' cartes tapades');closed.setAttribute('role','img');
+   closed.style.setProperty('--fan-step',Math.min(7,40/Math.max(1,rival.count))+'px');
+   for(let i=0;i<rival.count;i++){const miniature=E('span','','bang-back-mini');miniature.setAttribute('aria-hidden','true');closed.append(miniature)}
+   const count=E('strong',String(rival.count),'bang-card-count');count.setAttribute('aria-hidden','true');closed.append(count);
+   spot.append(closed);
+  }
+  const target=B('Tria '+rival.name,()=>chooseTarget(rival.seat),'bang-seat-target');
+  target.hidden=true;spot.append(target);seating.append(spot);spots.set(rival.seat,{spot,target});
+ }
+ arena.append(seating);shell.append(arena);
+ const layout=E('div','','bang-layout');
  layout.append(play,side);shell.append(layout);
  if(p){
   const role=E('details','','bang-role');role.open=root.querySelector('.bang-role')?.open??false;
   const label=E('summary','','bang-role-name');
   label.append(E('strong',p.role),E('span',' · '+p.character));
   const copy=E('div','','bang-role-copy');copy.append(E('p',v.goal),E('p',p.ability,'bang-muted'));
-  role.append(label,copy);side.append(role);
+  role.append(label,copy);shell.append(role);
  }
- const tablePanel=E('section','','bang-table-panel');
- tablePanel.append(E('h3','Participants'));
- const table=E('div','','bang-table');
- const spots=new Map();
- for(const rival of v.p){
-  const spot=E('article','','bang-seat'+(rival.seat===v.turn?' bang-current':'')+(rival.dead?' bang-eliminated':''));
-  const name=E('div','','bang-seat-name');
-  name.append(E('strong',rival.name+(rival.seat===seat?' (tu)':'')));
-  if(rival.role)name.append(E('small',rival.role,'bang-role-tag'));
-  spot.append(name,E('p',rival.character,'bang-character'));
-  const health=E('meter');health.min=0;health.max=rival.max;health.value=Math.max(0,rival.hp);
-  health.setAttribute('aria-label',rival.dead?'Fora de joc':rival.hp+' vides de '+rival.max);
-  if(!rival.dead)spot.append(health);
-  const stats=rival.dead?'Fora de joc':Math.max(0,rival.hp)+'/'+rival.max+' ♥ · '+rival.count+' cartes'+
-    (rival.distance!==null&&rival.seat!==seat?' · dist. '+rival.distance:'');
-  spot.append(E('p',stats,'bang-muted'));
-  if(rival.table.length){
-   const eq=E('ul','','bang-equipment');
-   for(const c of rival.table){const item=E('li',c.icon+' '+c.name);item.title=c.text;eq.append(item)}
-   spot.append(eq);
-  }
-  table.append(spot);spots.set(rival.seat,spot);
+ const publicEquipment=v.p.filter(person=>person.table.length);
+ if(publicEquipment.length){
+  const equipment=E('details','','bang-log bang-public-equipment');equipment.open=root.querySelector('.bang-public-equipment')?.open??false;
+  equipment.append(E('summary','Equipament visible'));
+  for(const person of publicEquipment)equipment.append(E('p',person.name+' · '+person.table.map(c=>c.name).join(', ')));
+  shell.append(equipment);
  }
- tablePanel.append(table);side.append(tablePanel);
  const command=E('section','','bang-command');
  const announce=E('h3','','bang-message');announce.setAttribute('role','status');
  const ctl=E('div','','bang-controls');
  const selection=E('div','','bang-selection');
- command.append(announce,ctl);play.append(command);
+ command.append(announce,ctl);side.append(command);
  let sidMode=false,sidCards=[],activeCard=null,activeTarget=null;
  const sendA=action=>send(action);
  const winner={law:'Guanya el bàndol del xèrif!',outlaw:'Guanyen els bandolers!',renegade:'Guanya el renegat!'};
@@ -128,11 +179,22 @@ export function render(root,v,ctx){
   for(const c of q.offer??q.choices)offer.append(tile(c,heres?()=>sendA({type:q.kind==='kit'?'kit':'choose',id:c.id}):null));
   ctl.append(offer);
  }
+ function chooseTarget(to){
+  const c=activeCard;if(!c?.canPlay||!c.targets.includes(to))return;
+  if(['cat','panic'].includes(c.mode)){
+   activeTarget=to;refreshSelection();
+   selection.querySelector('button')?.focus({preventScroll:true});
+   const bounds=selection.getBoundingClientRect();
+   if(bounds.bottom>window.innerHeight)selection.scrollIntoView({block:'nearest'});
+  }else sendA({type:'play',id:c.id,target:to})
+ }
  function refreshSelection(){
   selection.replaceChildren();
-  for(const [seat,spot] of spots){
-   spot.classList.toggle('bang-targetable',!!activeCard?.targets.includes(seat));
+  for(const [seat,{spot,target}] of spots){
+   const legal=!!activeCard?.targets.includes(seat);
+   spot.classList.toggle('bang-targetable',legal);
    spot.classList.toggle('bang-target-current',activeTarget===seat);
+   target.hidden=!legal;
   }
   if(stored.discard){selection.append(E('p','Toca la carta que vols descartar. Les altres es mantenen a la mà.','bang-muted'));return}
   if(sidMode){
@@ -147,10 +209,7 @@ export function render(root,v,ctx){
   if(c.canPlay&&c.targets.length){
    if(activeTarget===null){
     selection.append(E('small','TRIA UN OBJECTIU','bang-eyebrow'));
-    for(const to of c.targets)a.append(B(who(to),()=>{
-     if(['cat','panic'].includes(c.mode)){activeTarget=to;refreshSelection();selection.querySelector('button')?.focus({preventScroll:true})}
-     else sendA({type:'play',id:c.id,target:to})
-    },'bang-primary'));
+    for(const to of c.targets)a.append(B(who(to),()=>chooseTarget(to),'bang-primary'));
    }else{
     const rival=v.p[activeTarget];
     selection.append(E('small','TRIA UNA CARTA DE '+rival.name,'bang-eyebrow'));
@@ -216,7 +275,7 @@ export function render(root,v,ctx){
   if(!v.hand.length)hand.append(E('p',p.dead?'Ja no tens cartes: pots seguir la partida.':'No tens cartes a la mà.','bang-muted'));
   play.append(handPanel);refreshHand();refreshSelection();
  }
- const notes=E('details','','bang-log');notes.open=root.querySelector('.bang-log')?.open??false;notes.append(E('summary','Registre públic · '+v.log.length+' últims avisos'));
+ const notes=E('details','','bang-log');notes.classList.add('bang-record');notes.open=root.querySelector('.bang-record')?.open??false;notes.append(E('summary','Registre públic · '+v.log.length+' últims avisos'));
  const ordered=E('ol');for(const line of [...v.log].reverse().slice(0,12))ordered.append(E('li',line));notes.append(ordered);shell.append(notes);
  const help=E('details','','bang-log');help.append(E('summary','Com es juga?'),
   E('p','Cada torn robes, jugues les cartes que vulguis i descartes fins al límit de vida. Quan et toca respondre, busca les cartes ressaltades a la teva mà. Les cartes del teu rol i de la teva mà només les veus tu.'),
