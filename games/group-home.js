@@ -63,6 +63,7 @@ function render(){
  $('group-entry').hidden=hasGroup;
  $('group-team').hidden=!hasGroup;
  $('group-games').hidden=!hasGroup;
+ $('solo-games').hidden=hasGroup;
  const form=$('group-form');form.setAttribute('aria-busy',String(busy));
  for(const b of form.querySelectorAll('button'))b.disabled=busy;
  if(!state)return;

@@ -18,3 +18,15 @@ A la portada es pot crear un grup o acceptar-ne la invitació (un sol codi per g
 
 L’API de grup és `/polirol/group/v1`. Els jocs amb protocol propi reben el codi de la seva sala a través del grup; els tres motors nous reben una plaça individual, sense compartir-ne la credencial amb altres participants. Els membres seleccionats han d’obrir la partida en la mateixa pestanya de la sala.
 Quan un jugador té una acció pendent, el rellotge avisa als 90 segons i aplica la baixa als 120; consultar l’estat o deixar la pestanya oberta no allarga el termini. Catan pot continuar amb una IA. Quan un joc no admet la substitució, es tanca la ronda, però no el grup. Catan conserva també la recuperació pròpia de desconnexions i l’expiració de les ofertes.
+
+## Partides sense grup
+
+La portada mostra els set jocs sota «Juga amb bots». Catan i Kronos utilitzen
+el seu mode en solitari. Els altres cinc carreguen les partides amb bots quan
+reben `?bots=1`; les invitacions de grup prenen prioritat. Les partides de bots
+no obren cap sala ni envien jugades al servidor.
+
+Els motors web de BANG!, Carcassonne i Risk són ports dels motors del servidor
+de CORONA-CEGA (la revisió consta a cada fitxer). Quan canviïn les regles,
+cal actualitzar tots dos costats. `node test-solo.mjs` prova els cinc bots
+nous passant les seves jugades pels motors.

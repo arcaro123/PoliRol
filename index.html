@@ -9,8 +9,8 @@
   <link rel="icon" href="assets/emblema.svg" type="image/svg+xml">
   <link rel="preload" href="assets/sala-de-taula.webp" as="image">
   <link rel="stylesheet" href="assets/polirol.css?v=1">
-  <link rel="stylesheet" href="games/group.css?v=1">
-  <script type="module" src="games/group-home.js?v=1"></script>
+  <link rel="stylesheet" href="games/group.css?v=2">
+  <script type="module" src="games/group-home.js?v=2"></script>
   <link rel="stylesheet" href="assets/art-direction.css?v=2">
 </head>
 <body class="pr-catalog">
@@ -19,7 +19,7 @@
     <a class="pr-back" href="https://arcaro123.github.io/Tot/" ><span aria-hidden="true">←</span> Tornar a Tot</a>
   </header>
   <main class="pr-shell">
-    <section class="pr-intro" aria-labelledby="pr-title"><p class="pr-kicker">Col·lecció de jocs de taula</p><h1 id="pr-title">PoliRol</h1><p>Reuneix el grup una sola vegada. Compartiu l’enllaç, trieu un joc i torneu aquí per encadenar la següent partida.</p></section>
+    <section class="pr-intro" aria-labelledby="pr-title"><p class="pr-kicker">Col·lecció de jocs de taula</p><h1 id="pr-title">PoliRol</h1><p>Juga amb amics en un mateix grup o tria un joc i practica amb bots.</p></section>
     <section id="group-entry" class="pr-group-entry" aria-labelledby="group-title">
       <div class="pr-group-intro">
         <p class="pr-kicker">01 · Reuneix el grup</p>
@@ -91,12 +91,40 @@
     </a></li>
       </ul>
     </section>
-    <details class="pr-group-local">
-      <summary>Juga sense grup</summary>
-      <nav aria-label="Jocs amb mode local">
-        <a href="./corona/catan.html">Catan</a><a href="./corona/">Kronos</a><a href="./illa-prohibida/">L’Illa Prohibida</a><a href="./selva-prohibida/">La Selva Prohibida</a>
-      </nav>
-    </details>
+    <section id="solo-games" class="pr-solo" aria-labelledby="solo-title">
+      <div class="pr-section-head"><div><p class="pr-kicker">Partides en solitari</p><h2 id="solo-title">Juga amb bots</h2></div><span class="pr-count">7 jocs</span></div>
+      <p class="pr-solo-note">Tria un joc i juga sense crear cap grup ni esperar ningú.</p>
+      <ul class="pr-grid pr-solo-grid">
+<li><a class="pr-card pr-catan" href="./corona/catan.html#pr-play-heading" aria-labelledby="bot-card-catan">
+      <div class="pr-cover"><img src="assets/catan.webp" alt="" loading="lazy" decoding="async" width="820" height="820"><span class="pr-cover-label" id="bot-card-catan">Catan</span></div>
+      <div class="pr-card-body"><p>Rivals amb IA</p><span class="pr-card-cta" aria-hidden="true">Juga →</span></div>
+    </a></li>
+<li><a class="pr-card pr-kronos" href="./corona/#pr-play-heading" aria-labelledby="bot-card-kronos">
+      <div class="pr-cover"><img src="assets/portades/kronos.webp" alt="" loading="lazy" decoding="async" width="656" height="436"><span class="pr-cover-label" id="bot-card-kronos">Kronos</span></div>
+      <div class="pr-card-body"><p>Rival amb IA</p><span class="pr-card-cta" aria-hidden="true">Juga →</span></div>
+    </a></li>
+<li><a class="pr-card pr-illa" href="./illa-prohibida/?bots=1" aria-labelledby="bot-card-illa">
+      <div class="pr-cover"><img src="assets/illa.webp" alt="" loading="lazy" decoding="async" width="820" height="820"><span class="pr-cover-label" id="bot-card-illa">L’Illa Prohibida</span></div>
+      <div class="pr-card-body"><p>Cooperatiu</p><span class="pr-card-cta" aria-hidden="true">Juga →</span></div>
+    </a></li>
+<li><a class="pr-card pr-selva" href="./selva-prohibida/?bots=1" aria-labelledby="bot-card-selva">
+      <div class="pr-cover"><img src="assets/selva.webp" alt="" loading="lazy" decoding="async" width="820" height="820"><span class="pr-cover-label" id="bot-card-selva">La Selva Prohibida</span></div>
+      <div class="pr-card-body"><p>Cooperatiu</p><span class="pr-card-cta" aria-hidden="true">Juga →</span></div>
+    </a></li>
+<li><a class="pr-card" style="--pr-accent:#fbc580" href="./games/bang.html?bots=1" aria-labelledby="bot-card-bang">
+      <div class="pr-cover"><img src="assets/portades/bang.webp" alt="" loading="lazy" decoding="async" width="656" height="436"><span class="pr-cover-label" id="bot-card-bang">BANG!</span></div>
+      <div class="pr-card-body"><p>Rols ocults</p><span class="pr-card-cta" aria-hidden="true">Juga →</span></div>
+    </a></li>
+<li><a class="pr-card" style="--pr-accent:#f2d896" href="./games/carcassonne.html?bots=1" aria-labelledby="bot-card-carcassonne">
+      <div class="pr-cover"><img src="assets/portades/carcassonne.webp" alt="" loading="lazy" decoding="async" width="656" height="436"><span class="pr-cover-label" id="bot-card-carcassonne">Carcassonne</span></div>
+      <div class="pr-card-body"><p>Llosetes</p><span class="pr-card-cta" aria-hidden="true">Juga →</span></div>
+    </a></li>
+<li><a class="pr-card" style="--pr-accent:#b3def0" href="./games/risk.html?bots=1" aria-labelledby="bot-card-risk">
+      <div class="pr-cover"><img src="assets/portades/risk.webp" alt="" loading="lazy" decoding="async" width="656" height="436"><span class="pr-cover-label" id="bot-card-risk">Risk</span></div>
+      <div class="pr-card-body"><p>Conquesta</p><span class="pr-card-cta" aria-hidden="true">Juga →</span></div>
+    </a></li>
+      </ul>
+    </section>
     <noscript><p>Activa el JavaScript per crear un grup o entrar-hi.</p></noscript>
     <dialog class="pr-group-dialog" id="group-picker" aria-labelledby="group-pick-title">
       <form id="group-pick-form">

@@ -52,10 +52,6 @@
 #group-games .pr-card[aria-disabled=true] .pr-card-cta { color: #d2daca; }
 #group-games .pr-card[aria-disabled=true]:hover { transform: none; }
 #group-games .pr-card[aria-disabled=true] { border-color: #60725a; cursor: not-allowed; }
-.pr-group-local { margin: 1.2rem 0; color: #cbd9c3; }
-.pr-group-local summary { cursor: pointer; min-height: 44px; width: max-content; max-width: 100%; padding: .6rem 0; text-decoration: underline; text-underline-offset: .2em; }
-.pr-group-local nav { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
-.pr-group-local a { color: #ead9ac; }
 .pr-group-dialog {
   width: min(92vw, 485px); max-height: 86dvh; overflow-y: auto; box-shadow: 0 10px 35px #0d130d9c;
 }
@@ -75,3 +71,15 @@
   .pr-group-code-row, .pr-group-invite { grid-template-columns: minmax(0, 1fr); }
 }
 .pr-group-match-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+
+/* Solo is an independent entry point, not part of the group form. */
+.pr-solo { margin: 1.65rem 0 1.35rem; padding: clamp(12px, 2.4vw, 26px); border: 1px solid #e6d09e36; border-radius: 20px; background: radial-gradient(ellipse at 10% 0, #35432d, #17261d 74%); }
+.pr-solo .pr-section-head { margin-bottom: .35rem; }
+.pr-solo .pr-section-head .pr-kicker { margin: 0 0 .25rem; }
+.pr-solo-note { color: #cbd9c3; margin: 0 0 .95rem; }
+.pr-solo .pr-solo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 16px); }
+.pr-solo .pr-cover { aspect-ratio: 1.65; }
+.pr-solo .pr-cover-label { font-size: clamp(.85rem, 2.4vw, 1.3rem); overflow-wrap: anywhere; }
+.pr-solo .pr-card-body { padding: .5rem .65rem; display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .5rem; }
+.pr-solo .pr-card-body p, .pr-solo .pr-card-cta { margin: 0; padding: 0; border: 0; font-size: .79rem; }
+@media (max-width: 720px) { .pr-solo .pr-solo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
