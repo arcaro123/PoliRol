@@ -1,6 +1,7 @@
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const BASE=local?new URL('/polirol/v1',location.href):'https://corona-cega.onrender.com/polirol/v1';
 const game=document.body.dataset.game;
+const uiVersion=game==='bang'?'3':'2';
 const $=id=>document.getElementById(id);
 const lobby=$('lobby');
 const board=$('game-board');
@@ -189,10 +190,10 @@ window.addEventListener('pagehide',()=>{
 });
 window.addEventListener('pageshow',e=>{if(e.persisted){closed=false;poll()}});
 try{
- const g=await import('./'+game+'/ui.js?v=2');
+ const g=await import('./'+game+'/ui.js?v='+uiVersion);
  if(typeof g.render!=='function')throw Error('Missing game renderer');
  renderGame=g.render;
- const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./'+game+'/styles.css?v=2';document.head.append(sheet);
+ const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./'+game+'/styles.css?v='+uiVersion;document.head.append(sheet);
  if(grouped){
   lobby.hidden=true;idle.hidden=true;
   const {getGroup}=await import('./group-bridge.js?v=2');

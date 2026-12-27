@@ -58,3 +58,119 @@
  .bang-shell .bang-card{min-height:102px;padding:6px}
  .bang-card small{font-size:.61rem}
 }
+
+/* The game area is a compact table; its page shell remains shared with PoliRol. */
+.bang-shell{gap:9px}
+.bang-shell .bang-hero{position:relative;padding:9px 13px;gap:12px}
+.bang-shell .bang-hero h2{font-size:clamp(1.45rem,3vw,2.1rem);margin:2px 0}
+.bang-shell .bang-emblem{display:none}
+.bang-shell .bang-intro{flex:none}
+.bang-shell .bang-summary{justify-content:flex-end;min-width:0}
+.bang-shell .bang-pill{padding:3px 7px;line-height:1.24;font-size:.73rem}
+.bang-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.45fr);gap:10px;align-items:start}
+.bang-play,.bang-side{display:grid;gap:8px;min-width:0}
+.bang-play{grid-column:2;grid-row:1}
+.bang-side{grid-column:1;grid-row:1}
+.bang-shell .bang-role,.bang-shell .bang-command,.bang-shell .bang-hand-section,.bang-shell .bang-log,.bang-table-panel{
+ padding:10px 12px;border:1px solid #81614b;border-radius:12px;background:var(--bang-panel);min-width:0
+}
+.bang-shell .bang-role{display:block}
+.bang-shell .bang-role-name{display:list-item;padding:0;min-width:0;cursor:pointer;background:none;border:0;color:var(--bang-dim);font-size:.83rem}
+.bang-shell .bang-role-name strong{font:800 .95rem system-ui,sans-serif}
+.bang-shell .bang-role-copy{margin-top:7px}
+.bang-table-panel{display:grid;gap:8px}
+.bang-shell .bang-table{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.bang-shell .bang-seat{padding:7px 8px;gap:3px;border-radius:8px}
+.bang-shell .bang-seat-name strong{font:750 .91rem/1.1 system-ui,sans-serif}
+.bang-shell .bang-seat meter{height:8px}
+.bang-shell .bang-seat p.bang-muted{font-size:.72rem}
+.bang-shell .bang-seat.bang-targetable{border-color:#d6b479}
+.bang-shell .bang-seat.bang-target-current{box-shadow:inset 0 0 0 1px #ffcf80}
+.bang-own-role{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.bang-own-role strong{color:#ffe0a2;font-size:.9rem}
+.bang-own-role .bang-muted{font-size:.73rem}
+.bang-shell .bang-command{background:#39261a}
+.bang-shell .bang-message{font-size:1.04rem}
+.bang-shell .bang-controls{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center}
+.bang-shell .bang-controls>.bang-hand,.bang-shell .bang-controls>.bang-row{flex-basis:100%}
+.bang-shell .bang-controls p{line-height:1.3}
+.bang-shell .bang-controls button,.bang-shell .bang-selection button{font-size:.82rem;padding:5px 9px}
+.bang-shell .bang-discard-button{color:#ffe1b9;border-color:#bc8b64}
+.bang-shell .bang-discard-button[aria-pressed=true]{background:#724b28;border-color:#ffd198}
+.bang-hand-top{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:30px}
+.bang-shell .bang-own-hand{
+ display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:4px 3px 8px;
+ touch-action:pan-x pan-y;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
+ scrollbar-width:thin;scrollbar-color:#a47a51 #2c201a
+}
+.bang-own-hand:focus-visible{outline:2px solid #ffe4a3;outline-offset:1px}
+.bang-own-hand .bang-card{flex:0 0 clamp(80px,11vw,105px);scroll-snap-align:start}
+.bang-shell .bang-card{
+ min-height:69px;min-width:0;position:relative;display:grid;grid-template-rows:auto 1fr auto;
+ align-items:center;gap:2px;padding:4px 5px 5px;line-height:1.1;font-size:.79rem;overflow-wrap:anywhere;
+}
+.bang-shell .bang-card strong{min-height:1.05em}
+.bang-shell .bang-card-icon{height:auto;line-height:1;font-size:1.14rem}
+.bang-shell .bang-card-face{font-size:.66rem}
+.bang-shell .bang-arrows{gap:4px}
+.bang-shell .bang-arrows[hidden]{display:none}
+.bang-shell button.bang-hand-arrow{min-width:44px;min-height:44px;padding:0 4px;font-size:1.23rem;line-height:1}
+.bang-shell .bang-log{padding:8px 11px}
+@media (max-width:730px) and (orientation:portrait){
+ .bang-shell .bang-hero{padding:6px 9px;gap:4px 7px}
+ .bang-shell .bang-hero h2{font-size:1.45rem}
+ .bang-shell .bang-hero .bang-eyebrow{display:none}
+ .bang-shell .bang-summary{justify-content:flex-start}
+ .bang-layout{display:flex;flex-direction:column;gap:7px}
+ .bang-play,.bang-side{width:100%;gap:7px}
+ .bang-shell .bang-role,.bang-shell .bang-command,.bang-shell .bang-hand-section,.bang-table-panel{padding:7px 8px}
+ .bang-shell .bang-card{min-height:65px;font-size:.72rem}
+ .bang-own-hand .bang-card{flex-basis:72px}
+ .bang-shell .bang-selection{gap:5px;padding:6px}
+}
+@media (orientation:landscape) and (max-height:620px){
+ .bang-shell .bang-hero{padding:4px 9px}
+ .bang-shell .bang-intro .bang-eyebrow{display:none}
+ .bang-shell .bang-hero h2{font-size:1.35rem}
+ .bang-play,.bang-side{gap:6px}
+ .bang-shell .bang-command,.bang-shell .bang-hand-section,.bang-shell .bang-role,.bang-table-panel{padding:7px 8px}
+ .bang-own-hand .bang-card{flex-basis:78px}
+ .bang-shell .bang-card{min-height:60px;font-size:.72rem}
+ body[data-game="bang"] .pr-shell:has(.bang-shell) #game-stage>h2{font-size:1.25rem;margin:3px 0}
+ body[data-game="bang"]:has(.bang-shell)>.pr-topbar{position:static;padding:3px 0}
+}
+/* The table keeps its focusable page heading for keyboard and assistive tech. */
+body[data-game="bang"] #game-stage:has(.bang-shell)>#game-heading{
+ position:absolute;width:1px;height:1px;overflow:hidden;padding:0;margin:-1px;
+ clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0;
+}
+@media (orientation:landscape) and (max-height:620px){
+ body[data-game="bang"]:has(.bang-shell) #room-status{padding:3px 6px;margin-block:3px;font-size:.73rem}
+ body[data-game="bang"] #game-stage:has(.bang-shell)>button{min-height:34px;padding:3px 8px;margin-block-end:4px;font-size:.76rem}
+ body[data-game="bang"] #game-stage:has(.bang-shell){margin-top:5px}
+}
+body[data-game="bang"]:has(.bang-shell) .pr-brand small{display:block;font:650 .65rem/1.1 system-ui,sans-serif;letter-spacing:.03em}
+@media (orientation:landscape) and (max-height:620px){
+ body[data-game="bang"]:has(.bang-shell)>.pr-topbar{min-height:0;gap:3px 8px;padding:2px 0}
+ body[data-game="bang"]:has(.bang-shell)>.pr-topbar .pr-brand img{width:26px;height:26px}
+ body[data-game="bang"]:has(.bang-shell)>.pr-topbar .pr-brand{font-size:1.04rem;gap:5px}
+ body[data-game="bang"]:has(.bang-shell)>.pr-topbar .pr-back{min-height:30px;padding:3px 7px;font-size:.74rem}
+ body[data-game="bang"] #game-stage:has(.bang-shell){display:flex;flex-direction:column;gap:5px}
+ body[data-game="bang"] #game-stage:has(.bang-shell)>button{order:1;align-self:start}
+}
+@media (orientation:landscape) and (max-height:620px){
+ .bang-shell .bang-own-role{display:none} /* The same role remains in the adjacent table. */
+ .bang-shell .bang-message{line-height:1.16}
+ .bang-shell .bang-controls:has(>.bang-discard-button){
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:3px 6px
+ }
+ .bang-shell .bang-controls:has(>.bang-discard-button)>p:first-child{grid-column:1/-1}
+ .bang-shell .bang-controls:has(>.bang-discard-button)>p:nth-child(2){font-size:.77rem}
+}
+@media (orientation:landscape) and (max-height:620px){.bang-shell .bang-hand-section{gap:5px}}
+@media (orientation:landscape) and (max-height:620px){
+ body[data-game="bang"]:has(.bang-shell) #room-status[data-repeated-turn]:not(.is-error){
+  position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;
+ }
+}

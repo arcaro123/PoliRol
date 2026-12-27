@@ -1,14 +1,15 @@
 import {actor,finished,nextMove} from './opponents.mjs';
 const $=id=>document.getElementById(id);
 const game=document.body.dataset.game;
+const uiVersion=game==='bang'?'3':'2';
 const status=$('room-status'),board=$('game-board'),stage=$('game-stage');
 const form=$('lobby-form'),capacity=$('capacity'),name=$('player-name');
 const setText=(id,text)=>{$(id).textContent=text};
 const messages={playing:'És el teu torn.',waiting:'Els bots estan jugant…',done:'Partida acabada. Pots començar-ne una altra.'};
 let match,timer,epoch=0;
 try{
- const [{default:E},{render}]=await Promise.all([import('./'+game+'-engine.mjs'),import('../'+game+'/ui.js?v=2')]);
- const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='../games/'+game+'/styles.css?v=2';document.head.append(sheet);
+ const [{default:E},{render}]=await Promise.all([import('./'+game+'-engine.mjs'),import('../'+game+'/ui.js?v='+uiVersion)]);
+ const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='../games/'+game+'/styles.css?v='+uiVersion;document.head.append(sheet);
  try{name.value=localStorage.getItem('polirol.nickname.v1')||''}catch{}
  name.required=false;name.placeholder='Tu';
  document.querySelector('.pr-options .pr-kicker').textContent='Partida en solitari';
@@ -26,15 +27,16 @@ try{
  button.onclick=()=>{
   if(match&&!finished(game,match)&&!confirm('Vols deixar aquesta partida amb bots?'))return;
   clearTimeout(timer);epoch++;match=null;render(board,null,{seat:0,send:()=>{}});board.replaceChildren();stage.hidden=true;$('lobby').hidden=false;
-  status.textContent='Tria els rivals i comença la partida.';start.focus();
+  status.removeAttribute('data-repeated-turn');status.textContent='Tria els rivals i comença la partida.';start.focus();
  };
  function refresh(override){
   clearTimeout(timer);
   const end=finished(game,match),seat=actor(game,match),version=epoch;
   render(board,E.view(match,0),{seat:0,send:action=>{
    if(version!==epoch||!match||finished(game,match)||actor(game,match)!==0)return;
-   try{match=E.act(match,0,action);epoch++;refresh()}catch(e){status.textContent=e.message}
+   try{match=E.act(match,0,action);epoch++;refresh()}catch(e){status.removeAttribute('data-repeated-turn');status.textContent=e.message}
   }});
+  status.toggleAttribute('data-repeated-turn',game==='bang'&&!override);
   status.textContent=override||(end?messages.done:seat===0?messages.playing:messages.waiting);
   if(!end&&seat!==0&&!override)timer=setTimeout(()=>{
    if(version!==epoch||!match)return;

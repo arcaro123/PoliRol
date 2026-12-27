@@ -1,0 +1,22 @@
+.pr-online .pr-rotate {
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  color:#fff0cd;background:#263a2d;border:1px solid #c5a870;border-radius:12px;
+}
+.pr-online .pr-rotate p {margin:3px 0 0;color:#e3ddbd;font-size:.86rem;}
+.pr-online .pr-rotate strong {font-size:1.04rem;}
+.pr-online .pr-rotate-icon {
+  display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:11px;
+  border:1px solid #bea36c;background:#18281f;color:#f6d48f;font-size:1.7rem;
+}
+.pr-online #game-stage .pr-rotate {margin-block:8px;}
+body[data-pr-rotate] #game-board,
+body[data-pr-rotate] #start-room,
+body[data-pr-rotate-solo] #create-room {display:none!important;}
+/* Keep the Risk map legible on shorter landscape phones without resizing desktop. */
+@media (orientation:landscape) and (max-width:850px) and (pointer:coarse) {
+ .pr-online[data-game="risk"] .risk-game {gap:8px}
+ .pr-online[data-game="risk"] .risk-game .risk-map-panel {padding:6px;gap:6px}
+ .pr-online[data-game="risk"] .risk-game .risk-map-scroll > svg {min-width:500px}
+ .pr-online[data-game="risk"] .risk-game .risk-lineup {gap:4px}
+ .pr-online[data-game="risk"] .risk-game .risk-player {padding:4px 6px;gap:0;flex-basis:88px}
+}
