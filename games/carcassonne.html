@@ -7,26 +7,28 @@
 <link rel="stylesheet" href="../assets/polirol.css?v=1"><link rel="stylesheet" href="./rooms.css?v=2">
 <script type="module" src="./room-entry.mjs?v=1"></script>
 <link rel="stylesheet" href="../assets/art-direction.css?v=1">
+<link rel="stylesheet" href="../assets/game-menus.css?v=1">
+<script src="../assets/game-menus.js?v=1"></script>
 </head><body data-polirol-art="carcassonne" class="pr-catalog pr-online" data-game="carcassonne">
-<header class="pr-shell pr-topbar"><a class="pr-brand" href="../" aria-label="PoliRol · inici"><img src="../assets/emblema.svg" width="40" height="40" alt="">PoliRol</a><a class="pr-back" href="../"><span aria-hidden="true">←</span> Tornar a PoliRol</a></header>
+<header class="pr-shell pr-topbar"><a class="pr-brand" href="../" aria-label="PoliRol · inici"><img src="../assets/emblema.svg" width="40" height="40" alt=""><span>Carcassonne<small>PoliRol · Jocs de taula</small></span></a><a class="pr-back" href="../"><span aria-hidden="true">←</span> Tornar a PoliRol</a></header>
 <main class="pr-shell">
 <p class="pr-online-status" id="room-status" role="status">Carregant el joc…</p>
 <div id="lobby" class="pr-lobby">
 <section class="pr-exhibit"><div class="pr-lobby-photo pr-sprite pr-carcassonne-art"><img src="../assets/carcassonne.svg" width="640" height="360" alt=""></div><div class="pr-exhibit-copy">
-<p class="pr-kicker">Estratègia · Col·locació de llosetes</p><h1>Carcassonne</h1><p>Ajunteu ciutats, camins i camps. Tria quan desplegar una fitxa i quan recuperar-la assegurant punts.</p><ul class="pr-facts"><li>2–5 jugadors</li><li>Sala privada</li><li>Al navegador</li></ul></div></section>
+<p class="pr-kicker">Estratègia · Col·locació de llosetes</p><h2>Carcassonne</h2><p>Ajunteu ciutats, camins i camps. Tria quan desplegar una fitxa i quan recuperar-la assegurant punts.</p><ul class="pr-facts"><li>2–5 jugadors</li><li data-bots-label="Amb bots">Sala privada</li><li>Al navegador</li></ul></div></section>
 <section class="pr-options">
-<p class="pr-kicker">Multijugador</p><h2>Tria la partida</h2>
+<p class="pr-kicker" data-bots-label="Partida en solitari">Multijugador</p><h2 data-bots-label="Juga amb bots">Tria la partida</h2>
 <form class="pr-rooms-form" id="lobby-form" novalidate>
 <label for="player-name">Sobrenom<input id="player-name" name="name" maxlength="24" autocomplete="nickname" required></label>
 <label for="capacity">Places disponibles si crees una sala<select id="capacity" data-min="2"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option></select></label>
 <button type="submit" class="primary" id="create-room">Crear sala privada</button>
-<hr class="pr-separator">
-<label for="room-code">Tens una invitació? <input id="room-code" name="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codi de 10 caràcters"></label>
-<button type="submit" id="join-room">Entrar a la sala</button>
+<hr class="pr-separator" data-not-bots>
+<label for="room-code" data-not-bots>Tens una invitació? <input id="room-code" name="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codi de 10 caràcters"></label>
+<button type="submit" id="join-room" data-not-bots>Entrar a la sala</button>
 </form>
 </section>
 </div>
-<aside id="online-notes">
+<aside id="online-notes" data-not-bots>
 <details class="game-panel pr-extra"><summary><strong>Com es juga?</strong></summary><p>Construeix el paisatge lloseta a lloseta. Les ciutats, els camins, els monestirs i els camps puntuen de manera diferent.</p><p class="pr-help">Adaptació web no oficial amb disseny propi. Per jugar, compartiu només l’enllaç o el codi de la sala. El servidor conserva una partida temporalment; no és un desament permanent.</p></details>
 <details class="game-panel pr-extra"><summary><strong>Quines expansions hi encaixarien?</strong></summary>
 <ul><li><strong>El Riu:</strong> una obertura menys repetitiva i gairebé sense regles extra. És la primera que hi afegiria.</li>

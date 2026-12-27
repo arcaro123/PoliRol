@@ -126,17 +126,19 @@ header{background:linear-gradient(115deg,#18332a,#3a553d,#18332a);border-bottom-
 #groupIdle[hidden],#groupIdle [hidden]{display:none!important}
 </style><link rel="stylesheet" href="../assets/polirol.css?v=1">
 <link rel="stylesheet" href="../assets/art-direction.css?v=1">
+<link rel="stylesheet" href="../assets/game-menus.css?v=1">
+<script src="../assets/game-menus.js?v=1"></script>
 </head>
-<body data-polirol-art="selva"><header class="pr-game-top pr-coop-top" id="gameHeader"><div><div class="pr-head-note">PoliRol · Jocs de taula</div><h1>La Selva Prohibida</h1><small>Expedició cooperativa no oficial · Edició pintada</small></div><div class="tools pr-game-tools"><button id="new" class="primary">Nova expedició</button><button id="onlineOpen">Jugar en línia</button><button id="help">Com es juga</button></div><button type="button" class="pr-inline-menu" id="prMenu">← Menú del joc</button><a class="pr-back" href="../" ><span aria-hidden="true">←</span> Tornar a PoliRol</a></header><main class="pr-lobby pr-selva" id="prLobby">
+<body data-polirol-art="selva"><header class="pr-game-top pr-coop-top" id="gameHeader"><div><div class="pr-head-note">PoliRol · Jocs de taula</div><h1>La Selva Prohibida</h1><small>Expedició cooperativa no oficial · Edició pintada</small></div><div class="tools pr-game-tools"><button id="new" class="primary">Nova expedició</button><button id="onlineOpen" data-not-bots>Jugar en línia</button><button id="help">Com es juga</button></div><button type="button" class="pr-inline-menu" id="prMenu">← Menú del joc</button><a class="pr-back" href="../" ><span aria-hidden="true">←</span> Tornar a PoliRol</a></header><main class="pr-lobby pr-selva" id="prLobby">
 <section class="pr-exhibit" aria-labelledby="pr-game-name">
   <img class="pr-lobby-photo" src="../assets/selva.webp" alt="" decoding="async" width="820" height="465">
   <div class="pr-exhibit-copy"><p class="pr-kicker">Cooperatiu · Exploració</p><h2 id="pr-game-name">La Selva Prohibida</h2><p>Exploreu un port espacial abandonat i activeu un portal abans que la colònia s’apoderi de la selva.</p>
-  <ul class="pr-facts"><li>2–5 exploradors</li><li>Local i en línia</li><li>4 nivells</li></ul></div>
+  <ul class="pr-facts"><li>2–5 exploradors</li><li data-bots-label="Amb bots">Local i en línia</li><li>4 nivells</li></ul></div>
 </section>
 <section class="pr-options" aria-labelledby="pr-play-heading">
-  <p class="pr-kicker">Menú del joc</p><h2 id="pr-play-heading">Tria la partida</h2>
-  <button type="button" class="pr-option pr-primary" id="prLocal"><span><strong>Jugar en local</strong><small>Compartiu el tauler i trieu els exploradors.</small></span><span class="pr-option-mark" aria-hidden="true">→</span></button>
-  <button type="button" class="pr-option" id="prOnline"><span><strong>Jugar en línia</strong><small>Crea una sala privada o entra amb un codi.</small></span><span class="pr-option-mark" aria-hidden="true">→</span></button>
+  <p class="pr-kicker" data-bots-label="Partida en solitari">Menú del joc</p><h2 id="pr-play-heading" data-bots-label="Juga amb bots">Tria la partida</h2>
+  <button type="button" class="pr-option pr-primary" id="prLocal"><span><strong data-bots-label="Configura la partida">Jugar en local</strong><small>Compartiu el tauler i trieu els exploradors.</small></span><span class="pr-option-mark" aria-hidden="true">→</span></button>
+  <button type="button" class="pr-option" id="prOnline" data-not-bots><span><strong>Jugar en línia</strong><small>Crea una sala privada o entra amb un codi.</small></span><span class="pr-option-mark" aria-hidden="true">→</span></button>
   <button type="button" class="pr-option" id="prResume" hidden><span><strong>Continuar la partida</strong><small>Torna al tauler sense reiniciar-lo.</small></span><span class="pr-option-mark" aria-hidden="true">→</span></button>
   <details class="pr-rules"><summary>Normes i objectiu</summary><p>Cada torn tens quatre accions. Exploreu, elimineu teranyines i alineeu quatre cristalls als costats d’un portal. Tothom hi ha d’arribar abans de poder escapar.</p></details>
 </section></main>
@@ -151,7 +153,7 @@ header{background:linear-gradient(115deg,#18332a,#3a553d,#18332a);border-bottom-
 <script src="engine.js?v=3.3"></script><script src="art.js?v=2"></script><script src="creature-textures.js?v=1"></script><script src="scenery-0.js?v=3"></script><script src="scenery-1.js?v=3"></script><script src="scenery-2.js?v=3"></script><script src="scenery-3.js?v=3"></script><script src="painted-jungle.js?v=3.1"></script><script src="../games/solo/expedition.js?v=1"></script><script>
 'use strict';
 const botQuery=new URLSearchParams(location.search);
-const withBots=botQuery.get('bots')==='1'&&!botQuery.has('grup');
+const withBots=botQuery.get('bots')==='1'&&!botQuery.has('grup')&&!botQuery.has('sala');
 let botTimer=0;
 
 const J=Jungle,A=JungleArt,$=id=>document.getElementById(id),cache=new Map(),V=typeof window!=='undefined'?window.JungleVisual:null;
@@ -366,12 +368,15 @@ $('onlineReady').onclick=()=>{if(room)netSend({kind:'jungle_ready',ready:!room.s
 $('onlineStart').onclick=()=>{if(room)netSend({kind:room.state?'jungle_rematch':'jungle_start'})};
 $('onlineReturn').onclick=()=>{$('onlineDialog').hidden=true};$('onlineLeave').onclick=()=>leaveOnline();$('onlineClose').onclick=()=>{if(room&&!room.state){leaveOnline();return}$('onlineDialog').hidden=true;if(!s)prShowBoard(false)};
 decorateBackground();
-if(!withBots)try{const saved=JSON.parse(sessionStorage.getItem(ticketKey)||'null');if(saved?.code&&saved?.token){saveTicket(saved);if(!groupedPage){openOnline();connect({kind:'jungle_resume',...saved})}}}catch{}
+const invite=(botQuery.get('sala')||'').trim().toUpperCase();
+const validInvite=/^[A-F0-9]{8}$/.test(invite);
+if(!withBots&&!validInvite)try{const saved=JSON.parse(sessionStorage.getItem(ticketKey)||'null');if(saved?.code&&saved?.token){saveTicket(saved);if(!groupedPage){openOnline();connect({kind:'jungle_resume',...saved})}}}catch{}
 if(groupedPage){openOnline();groupStatus('Preparant la sala del grup…');connectToGroup()}
+else if(validInvite){openOnline();$('onlineCode').value=invite;netStatus('Invitació preparada. Escriu el sobrenom i entra.');}
 
 if(withBots){
  for(const id of ['prOnline','onlineOpen','setupOnline'])$(id).hidden=true;
- $('prLocal').querySelector('strong').textContent='Jugar amb bots';
+ $('prLocal').querySelector('strong').textContent='Configura la partida';
  $('prLocal').querySelector('small').textContent='Tria el teu explorador. Els bots t’ajudaran a obrir el portal.';
  $('prLocal').onclick=setup;
  document.querySelector('.chat').hidden=true;

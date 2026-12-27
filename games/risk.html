@@ -7,26 +7,28 @@
 <link rel="stylesheet" href="../assets/polirol.css?v=1"><link rel="stylesheet" href="./rooms.css?v=2">
 <script type="module" src="./room-entry.mjs?v=1"></script>
 <link rel="stylesheet" href="../assets/art-direction.css?v=1">
+<link rel="stylesheet" href="../assets/game-menus.css?v=1">
+<script src="../assets/game-menus.js?v=1"></script>
 </head><body data-polirol-art="risk" class="pr-catalog pr-online" data-game="risk">
-<header class="pr-shell pr-topbar"><a class="pr-brand" href="../" aria-label="PoliRol · inici"><img src="../assets/emblema.svg" width="40" height="40" alt="">PoliRol</a><a class="pr-back" href="../"><span aria-hidden="true">←</span> Tornar a PoliRol</a></header>
+<header class="pr-shell pr-topbar"><a class="pr-brand" href="../" aria-label="PoliRol · inici"><img src="../assets/emblema.svg" width="40" height="40" alt=""><span>Risk<small>PoliRol · Jocs de taula</small></span></a><a class="pr-back" href="../"><span aria-hidden="true">←</span> Tornar a PoliRol</a></header>
 <main class="pr-shell">
 <p class="pr-online-status" id="room-status" role="status">Carregant el joc…</p>
 <div id="lobby" class="pr-lobby">
 <section class="pr-exhibit"><div class="pr-lobby-photo pr-sprite pr-risk-art"><img src="../assets/risk.svg" width="640" height="360" alt=""></div><div class="pr-exhibit-copy">
-<p class="pr-kicker">Estratègia · Control de territoris</p><h1>Risk</h1><p>Consolida fronteres, aconsegueix reforços i domina el tauler abans que els rivals.</p><ul class="pr-facts"><li>3–6 jugadors</li><li>Sala privada</li><li>Al navegador</li></ul></div></section>
+<p class="pr-kicker">Estratègia · Control de territoris</p><h2>Risk</h2><p>Consolida fronteres, aconsegueix reforços i domina el tauler abans que els rivals.</p><ul class="pr-facts"><li>3–6 jugadors</li><li data-bots-label="Amb bots">Sala privada</li><li>Al navegador</li></ul></div></section>
 <section class="pr-options">
-<p class="pr-kicker">Multijugador</p><h2>Tria la partida</h2>
+<p class="pr-kicker" data-bots-label="Partida en solitari">Multijugador</p><h2 data-bots-label="Juga amb bots">Tria la partida</h2>
 <form class="pr-rooms-form" id="lobby-form" novalidate>
 <label for="player-name">Sobrenom<input id="player-name" name="name" maxlength="24" autocomplete="nickname" required></label>
 <label for="capacity">Places disponibles si crees una sala<select id="capacity" data-min="3"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6" selected>6</option></select></label>
 <button type="submit" class="primary" id="create-room">Crear sala privada</button>
-<hr class="pr-separator">
-<label for="room-code">Tens una invitació? <input id="room-code" name="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codi de 10 caràcters"></label>
-<button type="submit" id="join-room">Entrar a la sala</button>
+<hr class="pr-separator" data-not-bots>
+<label for="room-code" data-not-bots>Tens una invitació? <input id="room-code" name="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codi de 10 caràcters"></label>
+<button type="submit" id="join-room" data-not-bots>Entrar a la sala</button>
 </form>
 </section>
 </div>
-<aside id="online-notes">
+<aside id="online-notes" data-not-bots>
 <details class="game-panel pr-extra"><summary><strong>Com es juga?</strong></summary><p>Mode de domini mundial: reparteix reforços, resol els combats amb daus i trasllada tropes entre territoris connectats.</p><p class="pr-help">Adaptació web no oficial amb disseny propi. Per jugar, compartiu només l’enllaç o el codi de la sala. El servidor conserva una partida temporalment; no és un desament permanent.</p></details>
 
 </aside>

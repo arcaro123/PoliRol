@@ -1,0 +1,83 @@
+/* Common PoliRol chrome, scoped to the lobby so each board keeps its identity. */
+html[data-pr-entry="bots"] [data-not-bots] { display:none !important; }
+body[data-polirol-art]:has(.pr-lobby:not([hidden])) {
+  --theme-accent:#a8b994; --theme-ink:#17251d;
+}
+body[data-polirol-art] .pr-lobby:not([hidden]) {
+  --pr-accent:var(--pr-gold);
+  width:min(1040px,calc(100% - 32px)); margin:24px auto;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  gap:20px;
+}
+body[data-polirol-art] .pr-lobby .pr-exhibit { align-self:start; }
+body[data-polirol-art] .pr-lobby .pr-options,
+body[data-polirol-art] .pr-lobby .pr-exhibit {
+  border:1px solid #a8b99464; border-radius:17px;
+  background:linear-gradient(145deg,#233429,#19271f 78%);
+}
+.pr-lobby .pr-exhibit-copy > h2 { font:700 clamp(2rem,4vw,3rem)/1.04 var(--pr-serif); }
+.pr-lobby .pr-options > .pr-kicker { margin:0; }
+.pr-lobby .pr-options .bot-card:has([data-not-bots]) {
+  grid-template-columns:minmax(0,1fr);
+  padding:0;background:none;border:0;
+}
+.pr-lobby .bot-card > .home-card-icon { display:none; }
+.pr-lobby .bot-card > div:last-child { min-width:0; }
+.pr-lobby .bot-card p { margin:0 0 12px; }
+.pr-lobby .bot-card .home-bot-controls { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.pr-lobby .bot-card :is(.pr-field,.nickname-row,.bot-profile-control) {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:4px;
+  margin:0 0 9px; color:var(--pr-text); font:650 .84rem/1.35 var(--pr-ui);
+}
+.pr-lobby .bot-card #botProfileHelp { display:block; margin-bottom:12px; }
+.pr-lobby .bot-card :is(input,select) { width:100%; min-width:0; min-height:44px; font-size:1rem; }
+.pr-lobby .pr-options :is(button.primary,button.pr-primary) {
+  min-height:44px; width:100%; background:#efcc84; border-color:#efcc84;
+  color:#18241a; font:800 .95rem/1.25 var(--pr-ui);
+}
+.pr-lobby .pr-secondary { margin:0; }
+.pr-lobby .pr-secondary[open] { padding-bottom:12px; }
+.pr-lobby .pr-secondary .training-modes { grid-template-columns:minmax(0,1fr); }
+.pr-lobby .pr-secondary .beginner-toggle { margin-top:8px; }
+body:has(.pr-lobby:not([hidden])) :is(.pr-game-top,.pr-topbar) {
+  position:relative; inset:auto; display:flex; align-items:center;
+  gap:8px 14px; padding:10px 16px; border-bottom:1px solid #a8b99455;
+  background:#19291f;
+}
+body:has(.pr-lobby:not([hidden])) .pr-topbar { width:100%; margin:0; justify-content:space-between; }
+body:has(.pr-lobby:not([hidden])) .pr-topbar .pr-brand { font:700 1.4rem/1.05 var(--pr-serif); }
+body:has(.pr-lobby:not([hidden])) .pr-topbar .pr-brand small {
+  display:block;margin-top:3px;color:var(--pr-gold);font:750 .62rem/1.35 var(--pr-ui);
+  letter-spacing:.11em;text-transform:uppercase;
+}
+body:has(.pr-lobby:not([hidden])) .pr-game-top :is(.brand,.tools) { gap:8px; }
+body:has(.pr-lobby:not([hidden])) .pr-game-top .crest { width:34px;height:34px; }
+body:has(.pr-lobby:not([hidden])) .pr-game-top h1 { font-size:1.4rem; }
+body:has(.pr-lobby:not([hidden])) .pr-coop-top h1+small { display:none; }
+.pr-online:has(.pr-lobby:not([hidden])) > main.pr-shell { width:100%; }
+.pr-online:has(.pr-lobby:not([hidden])) :is(#online-notes,#room-status) { width:min(1040px,calc(100% - 32px));margin-inline:auto; }
+html[data-pr-entry="bots"] .pr-online:has(.pr-lobby:not([hidden])) #room-status:not(.is-error) {
+  position:absolute; width:1px; height:1px; min-height:0; padding:0; overflow:hidden; clip-path:inset(50%); border:0;
+}
+@media (max-width:700px) {
+  body[data-polirol-art] .pr-lobby:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:12px; margin-block:14px; }
+  .pr-lobby .pr-lobby-photo { max-height:120px; }
+  .pr-lobby .pr-exhibit-copy h2 { font-size:1.8rem; }
+  body:has(.pr-lobby:not([hidden])) :is(.pr-game-top,.pr-topbar) .pr-back { padding-inline:9px; }
+}
+/* Secondary options and pre-match panels share the same wood-and-brass palette. */
+.pr-lobby .pr-options :is(.home-training button,.training-option) {
+  color:var(--pr-text); background:#25382b; border-color:#a8b99470;
+}
+.pr-lobby .pr-options :is(.home-training button,.training-option):hover {
+  background:#354a36; border-color:var(--pr-gold);
+}
+body[data-polirol-art] :is(#lobbyLayout .lobby-hero,#lobbyHost .inline-lobby,
+  #roster.game-panel,#roleDialog .role-window,#setup .dialog),
+body[data-polirol-art]:has(.pr-lobby:not([hidden])) #onlineDialog[open] {
+  background:linear-gradient(145deg,#233429,#19271f 78%);
+  border-color:#a8b99480; border-radius:17px;
+}
+body[data-polirol-art] :is(#roleDialog #roleStart,#setup #start) {
+  background:#efcc84;color:#18241a;border-color:#efcc84;
+}
