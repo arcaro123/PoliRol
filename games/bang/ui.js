@@ -1,7 +1,38 @@
+import {cardArt} from './card-art.js?v=1';
+import {newPublicLines,publicEvent,nextStep} from './feedback.js?v=1';
+
 const preferences=new WeakMap();
+function updateFeed(root,stored,node,bank,players,E){
+ const {feed}=stored;
+ const show=()=>{
+  if(preferences.get(root)!==stored)return;
+  node.classList.toggle('bang-feed-visible',!!feed.active);
+  bank.classList.toggle('bang-bank-dim',!!feed.active);
+  node.replaceChildren();
+  if(!feed.active)return;
+  const event=publicEvent(feed.active.line,players);
+  const message=E('div','','bang-event bang-event-'+event.tone);
+  if(event.kind)message.append(cardArt(event.kind));
+  message.append(E('strong',event.text));node.append(message);
+  if(event.seat!==undefined)root.querySelector('[data-bang-seat="'+event.seat+'"]')?.classList.add('bang-just-acted');
+  stored.timer=setTimeout(()=>{
+   root.querySelector('.bang-just-acted')?.classList.remove('bang-just-acted');
+   feed.active=take();show();
+  },Math.max(0,feed.active.until-Date.now()));
+ };
+ const take=()=>{
+  const entry=feed.pending.shift();if(!entry)return null;
+  entry.until=Date.now()+1500;return entry;
+ };
+ // Limit old messages during a rapid bot sequence or a long reconnect.
+ if(feed.active&&feed.active.until<=Date.now())feed.active=null;
+ if(!feed.active)feed.active=take();
+ // Keep timers tied to the mounted render (never to hidden matches).
+ show();
+}
 
 export function render(root,v,ctx){
- const prev=preferences.get(root);prev?.observer?.disconnect();
+ const prev=preferences.get(root);prev?.observer?.disconnect();clearTimeout(prev?.timer);
  if(!v){preferences.delete(root);root.replaceChildren();return}
  const E=(tag,text,classes)=>{
   const e=document.createElement(tag);if(text)e.textContent=text;if(classes)e.className=classes;return e;
@@ -9,7 +40,11 @@ export function render(root,v,ctx){
  const B=(label,fn,classes='')=>{const b=E('button',label,classes);b.type='button';b.addEventListener('click',fn);return b};
  const row=(...nodes)=>{const a=E('div','','bang-row');a.append(...nodes);return a};
  const {seat,send}=ctx,p=v.p[seat],q=v.waiting,who=i=>v.p[i]?.name??'—';
- const stored={discard:!!(prev?.discard&&prev.turn===v.turnNumber&&v.inTurn&&!v.canEnd),turn:v.turnNumber};
+ const feed=prev&&v.turnNumber>=prev.turn?prev.feed:{active:null,pending:[]};
+ const arrived=newPublicLines(prev?.feed===feed?prev.log:null,v.log);
+ feed.pending.push(...arrived.map(line=>({line})));
+ feed.pending=feed.pending.slice(-5);
+ const stored={log:[...v.log],feed,choosingMarket:q?.kind==='store'&&q.to===seat,discard:!!(prev?.discard&&prev.turn===v.turnNumber&&v.inTurn&&!v.canEnd),turn:v.turnNumber};
  preferences.set(root,stored);
  const scrollLeft=root.querySelector('.bang-own-hand')?.scrollLeft??0;
  const allowedResponse=Boolean(q&&q.to===seat&&!v.winner);
@@ -19,13 +54,16 @@ export function render(root,v,ctx){
  arena.setAttribute('aria-label','Taula de BANG!');
  arena.append(E('div','','bang-felt'));
  const tableStatus=E('div','','bang-table-status');
- tableStatus.append(E('span','Torn '+v.turnNumber+' · '+who(v.turn),'bang-pill'));
+ const step=nextStep(v,seat);
+ tableStatus.classList.toggle('bang-your-move',!!step.yours);
+ tableStatus.append(E('strong',step.title),E('span',step.detail));
+ tableStatus.title='Torn '+v.turnNumber+' · '+who(v.turn);
  arena.append(tableStatus);
  const bank=E('div','','bang-bank');
  const deckStack=E('div','','bang-pile');deckStack.append(E('span','✦','bang-deck-back'),E('span','Pila · '+v.deck));
  const trash=E('div','','bang-pile');
- const faceCard=E('span',v.top?v.top.face+' '+v.top.icon:'–','bang-discard-face'+(v.top?.red?' bang-red':''));
- if(v.top)faceCard.title=v.top.name;
+ const faceCard=E('span',v.top?'':'–','bang-discard-face'+(v.top?.red?' bang-red':''));
+ if(v.top){faceCard.title=v.top.name;faceCard.append(E('small',v.top.face),cardArt(v.top.k));}
  trash.append(faceCard,E('span','Descarts · '+v.discard));
  if(v.top)trash.append(E('small',v.top.name,'bang-last-discard'));
  bank.append(deckStack,trash);arena.append(bank);
@@ -56,6 +94,9 @@ export function render(root,v,ctx){
   if(dead)shape('path',{d:'M7 7 25 25M25 7 7 25',fill:'none',stroke:'#f8ddc0','stroke-width':2.4});
   return svg;
  }
+ const feedNode=E('div','','bang-live-feed');
+ feedNode.setAttribute('role','status');feedNode.setAttribute('aria-atomic','true');
+ arena.append(feedNode);
  const around={
   4:[[14,56],[50,19],[86,56]],
   5:[[14,65],[29,19],[71,19],[86,65]],
@@ -71,7 +112,9 @@ export function render(root,v,ctx){
   spot.style.setProperty('--x',pos[0]+'%');spot.style.setProperty('--y',pos[1]+'%');
   const name=E('div','','bang-seat-name');
   const mark=E('span','','bang-avatar');mark.setAttribute('aria-hidden','true');mark.append(portrait(rival.character,rival.dead));
-  const playerLabel=E('strong',rival.name+(own?' · Tu':''));playerLabel.title=playerLabel.textContent;name.append(mark,playerLabel);
+  const playerLabel=E('strong',rival.name);playerLabel.title=rival.name+(own?' · Tu':'');
+  if(own){playerLabel.setAttribute('aria-label',playerLabel.title);playerLabel.append(E('span',' · Tu','bang-self-label'));}
+  name.append(mark,playerLabel);
   if(rival.role)name.append(E('small',rival.role,'bang-role-tag'));
   spot.append(name,E('p',rival.character,'bang-character'));
   const stats=rival.dead?'Fora de joc':Math.max(0,rival.hp)+'/'+rival.max+' ♥'+(rival.distance!==null&&!own?' · dist. '+rival.distance:'');
@@ -169,14 +212,26 @@ export function render(root,v,ctx){
   if(c.blue)el.classList.add('bang-blue');if(marked)el.classList.add('bang-marked');if(!fn)el.classList.add('bang-static');
   const top=E('span',c.face,'bang-card-face'+(c.red?' bang-red':''));
   top.setAttribute('aria-hidden','true');
-  el.append(top,E('span',c.icon,'bang-card-icon'),E('strong',c.name));
+  const art=E('span','','bang-card-illustration');art.append(cardArt(c.k));
+  el.append(top,art,E('strong',c.name));
   el.title=c.text;
   if(fn)el.setAttribute('aria-label',c.name+' '+c.face+' · '+c.text);
   return el;
  }
- if(q?.kind==='store'||heres&&q.kind==='kit'){
+ if(q?.kind==='store'){
+  const market=E('section','','bang-store'+(heres?' bang-store-active':''));
+  market.setAttribute('aria-label','Oferta del Magatzem');
+  const label=E('div','','bang-store-label');
+  label.append(E('strong','Magatzem'),E('span',(heres?'Tria una carta':'Tria '+who(q.to))+' · '+q.offer.length+' disponibles'));
+  const offer=E('div','','bang-store-offer');
+  offer.tabIndex=0;
+  offer.setAttribute('aria-label','Cartes disponibles. Desplaça’t cap als costats si cal.');
+  for(const c of q.offer)offer.append(tile(c,heres?()=>sendA({type:'choose',id:c.id}):null));
+  market.append(label,offer);
+  arena.after(market);
+ }else if(heres&&q?.kind==='kit'){
   const offer=E('div','','bang-hand');
-  for(const c of q.offer??q.choices)offer.append(tile(c,heres?()=>sendA({type:q.kind==='kit'?'kit':'choose',id:c.id}):null));
+  for(const c of q.choices)offer.append(tile(c,()=>sendA({type:'kit',id:c.id})));
   ctl.append(offer);
  }
  function chooseTarget(to){
@@ -256,13 +311,16 @@ export function render(root,v,ctx){
     }
     else hand.querySelector('[data-id="'+c.id+'"]')?.focus({preventScroll:true});
    };
-   const playable=c.canRespond||c.canPlay||c.canDiscard;
+   const playable=c.canRespond||c.canPlay||stored.discard&&c.canDiscard||sidMode;
    const node=tile(c,fn,sidCards.includes(c.id)||activeCard?.id===c.id||c.canRespond);
    node.dataset.id=c.id;
    if(playable)node.classList.add('bang-playable');
+   if(c.canRespond)node.classList.add('bang-can-respond');
+   if(c.canPlay&&c.changed)node.append(E('small','Com a Bang!','bang-card-mode'));
    if(fn&&!c.canRespond)node.setAttribute('aria-pressed',String(sidCards.includes(c.id)||activeCard?.id===c.id));
    hand.append(node);
   }
+  if(!v.hand.length)hand.append(E('p',p.dead?'Ja no tens cartes: pots seguir la partida.':'No tens cartes a la mà.','bang-muted'));
   hand.scrollLeft=pos;
   refreshArrows();
  }
@@ -272,7 +330,7 @@ export function render(root,v,ctx){
   const own=E('div','','bang-own-role');
   own.append(E('small','EL TEU ROL','bang-eyebrow'),E('strong',p.role),E('span',p.character,'bang-muted'));
   handPanel.append(own,handTop,hand,selection);
-  if(!v.hand.length)hand.append(E('p',p.dead?'Ja no tens cartes: pots seguir la partida.':'No tens cartes a la mà.','bang-muted'));
+
   play.append(handPanel);refreshHand();refreshSelection();
  }
  const notes=E('details','','bang-log');notes.classList.add('bang-record');notes.open=root.querySelector('.bang-record')?.open??false;notes.append(E('summary','Registre públic · '+v.log.length+' últims avisos'));
@@ -282,6 +340,9 @@ export function render(root,v,ctx){
   E('p','Adaptació no oficial del joc d’Emiliano Sciarra (DV Games). Il·lustracions i interfície pròpies. Lucky Duke tria automàticament la prova que el beneficia.'));
  const rule=E('a','Reglament original de DV Games');rule.href='https://bang.dvgiochi.com/download.php?lang=en';rule.target='_blank';rule.rel='noopener';help.append(rule);shell.append(help);
  root.replaceChildren(shell);
+ if(stored.choosingMarket&&!prev?.choosingMarket&&matchMedia('(orientation: landscape) and (max-height:620px)').matches
+    &&arena.getBoundingClientRect().top<0)window.scrollTo({top:0,behavior:'instant'});
+ updateFeed(root,stored,feedNode,bank,v.p,E);
  if(p){
   hand.scrollLeft=scrollLeft;refreshArrows();
   if(typeof ResizeObserver==='function'){stored.observer=new ResizeObserver(refreshArrows);stored.observer.observe(hand)}

@@ -1,7 +1,7 @@
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const BASE=local?new URL('/polirol/v1',location.href):'https://corona-cega.onrender.com/polirol/v1';
 const game=document.body.dataset.game;
-const uiVersion=game==='bang'?'4':'2';
+const uiVersion=game==='bang'?'6':'2';
 const $=id=>document.getElementById(id);
 const lobby=$('lobby');
 const board=$('game-board');
@@ -116,11 +116,16 @@ function apply(next){
  room=next;
  renderRoster();
  if(next.started&&!closed){
+  const entering=stage.hidden;
   stage.hidden=false;
   if(Object.hasOwn(next,'view')&&next.revision!==revision){
    if(typeof renderGame!=='function')throw new Error('No s’ha pogut carregar el tauler.');
    renderGame(board,next.view,{seat:next.seat,send:action=>change({op:'act',action,revision})});
    revision=next.revision;
+   if(entering&&game==='bang'&&next.view){
+    $('game-heading').focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'instant'});
+   }
   }
  }
  if(!next.started)revision=next.revision;
