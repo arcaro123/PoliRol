@@ -1,3 +1,4 @@
+import {completedBy} from './completed.mjs?v=1';
 const NS='http://www.w3.org/2000/svg';
 const COLORS=['#ff9b72','#63d2f3','#ffdb71','#d4a9ff','#a7df75'];
 const describe={c:'Ciutat',r:'Camí',f:'Camp',m:'Monestir'};
@@ -12,30 +13,52 @@ function pAt(f){
  if(f.p.length>1)return [50,50];
  const [x,y]=anchor[f.p[0]]??[50,50], factor=f.k==='c'?.77:.51;return [50+(x-50)*factor,50+(y-50)*factor];
 }
-function tile(def,r,meeple,marks=[]){
+function tile(def,r,meeple,marks=[],glows=[]){
  const art=svg('svg',{viewBox:'0 0 100 100','aria-hidden':'true',class:'ccn-tile'}),g=svg('g',{transform:'rotate('+(r*90)+' 50 50)'},art);
- svg('rect',{width:100,height:100,fill:'#728a4d'},g);
- for(const [x,y] of [[11,16],[88,15],[18,82],[85,88],[31,33],[67,66]])svg('path',{d:'M'+x+' '+y+'l2 -4 3 2 3 -2 2 4z',fill:'#4f693a',opacity:'.7'},g);
+ svg('rect',{width:100,height:100,fill:'#819254'},g);
+ // Details stay inside the tile; the edge geometry still matches its neighbours.
+ const turf=svg('g',{opacity:'.6'},g);
+ const patches=['M6 17 20 12 29 18 23 25 10 23Z','M76 12 91 9 95 19 89 26 74 21Z','M8 71 20 67 31 76 25 88 12 87Z','M65 70 82 66 94 79 86 91 70 86Z','M31 37 39 33 45 39 42 46 32 45Z','M59 57 70 56 75 62 68 70 58 65Z'];
+ for(const [i,d] of patches.entries())svg('path',{d,fill:i%2?'#9aa75e':'#647c46'},turf);
+ for(const [x,y] of [[11,16],[88,15],[18,82],[85,88],[31,33],[67,66],[21,64],[81,37]]){
+  svg('path',{d:'M'+x+' '+y+'l2 -3 2 2 2 -3 1 4z',fill:'#456735',opacity:'.74'},g);
+ }
  const roads=def.fs.filter(f=>f.k==='r');
  for(const f of roads){
   const seg=f.p.map(p=>'M'+anchor[p].join(' ')+'L50 50').join(' ');
-  for(const [stroke,width] of [['#704e33',14],['#e3c18d',10],['#f5d9a6',2]])svg('path',{d:seg,fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round'},g);
+  if(glows.includes(def.fs.indexOf(f)))svg('path',{d:seg,fill:'none',stroke:'#fff0a7','stroke-width':20,'stroke-linecap':'round',class:'ccn-complete-shape'},g);
+  for(const [stroke,width] of [['#644b33',15],['#bc945f',12],['#e8c48a',8]])svg('path',{d:seg,fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round'},g);
  }
  for(const f of def.fs.filter(f=>f.k==='c')){
   const poly=f.p.length>1?'0,0 100,0 91,29 72,43 63,55 37,55 28,43 9,29':'0,0 100,0 87,25 74,32 26,32 13,25';
+  const rim=poly.split(' ').slice(1).reverse().slice(0,poly.split(' ').length-2).join(' ');
   for(const p of f.p){
    const h=svg('g',{transform:'rotate('+(p*90)+' 50 50)'},g);
-   svg('polygon',{points:poly,fill:'#9d593c'},h);
-   svg('polyline',{points:poly.split(' ').slice(1).reverse().slice(0,poly.split(' ').length-2).join(' '),fill:'none',stroke:'#e0ac71','stroke-width':4},h);
-   for(const x of [25,47,70])svg('path',{d:'M'+x+' 21v-11l7 -5 7 5v11z',fill:'#e5b577',stroke:'#6f3a29','stroke-width':1},h);
+   svg('polygon',{points:poly,fill:'#9d624c'},h);
+   for(const [x,y,w] of [[20,9,13],[43,14,14],[68,9,13]]){
+    svg('path',{d:'M'+x+' '+(y+6)+'h'+w+'v9h-'+w+'z',fill:'#ecd19d',stroke:'#724738','stroke-width':1},h);
+    svg('path',{d:'M'+(x-2)+' '+(y+7)+'l'+(w/2+2)+' -8 '+(w/2+2)+' 8z',fill:'#a14134',stroke:'#64342c','stroke-width':1},h);
+    svg('path',{d:'M'+(x+w/2-1)+' '+(y+15)+'v-5h2v5z',fill:'#62493d'},h);
+   }
+   svg('polyline',{points:rim,fill:'none',stroke:'#634c3b','stroke-width':6,'stroke-linejoin':'round'},h);
+   svg('polyline',{points:rim,fill:'none',stroke:'#e1bc85','stroke-width':3,'stroke-linejoin':'round'},h);
+   svg('polyline',{points:rim,fill:'none',stroke:'#795b42','stroke-width':3,'stroke-dasharray':'1 10'},h);
+   if(glows.includes(def.fs.indexOf(f)))svg('polygon',{points:poly,fill:'#ffe198','fill-opacity':'.27',stroke:'#fff0a7','stroke-width':3,class:'ccn-complete-shape'},h);
   }
-  if(f.shield){const [x,y]=pAt(f);svg('path',{d:'M'+(x-6)+' '+(y-6)+'h12v8q-6 10-12 0z',fill:'#67a5e0',stroke:'#f9df92','stroke-width':1},g)}
+  if(f.shield){const [x,y]=pAt(f);svg('path',{d:'M'+(x-6)+' '+(y-6)+'h12v8q-6 10-12 0z',fill:'#67a5e0',stroke:'#f9df92','stroke-width':1.5},g)}
  }
- if(roads.length>1)svg('rect',{x:43,y:43,width:14,height:14,rx:4,fill:'#9a7550',stroke:'#ead6a1','stroke-width':2},g);
+ if(roads.length>1){
+  svg('rect',{x:42,y:42,width:16,height:16,rx:4,fill:'#987455',stroke:'#ead6a1','stroke-width':2},g);
+  svg('path',{d:'M50 45v10M45 50h10',stroke:'#d5b380','stroke-width':1.5},g);
+ }
  if(def.fs.some(f=>f.k==='m')){
-  svg('rect',{x:38,y:39,width:24,height:22,rx:3,fill:'#f1d9a6',stroke:'#825036','stroke-width':2},g);
-  svg('path',{d:'M34 42 50 27l16 15z',fill:'#963f36'},g);
-  svg('path',{d:'M48 54h4v11h-4z',fill:'#513a32'},g);
+  if(glows.some(i=>def.fs[i]?.k==='m'))svg('circle',{cx:50,cy:49,r:25,fill:'#ffe198','fill-opacity':'.43',stroke:'#fff0a7','stroke-width':4,class:'ccn-complete-shape'},g);
+  svg('path',{d:'M32 63h39l-2 4H36z',fill:'#52663f'},g);
+  svg('path',{d:'M38 40h29v21H38z',fill:'#ecd6ac',stroke:'#725543','stroke-width':2},g);
+  svg('path',{d:'M34 42 50 27l18 15z',fill:'#a94539',stroke:'#68372d','stroke-width':2},g);
+  svg('path',{d:'M50 29 62 41H51z',fill:'#c0634c'},g);
+  svg('path',{d:'M48 61v-9a4 4 0 0 1 8 0v9m-15-9v-6h3v6m16 0v-6h3v6',fill:'#674940'},g);
+  svg('path',{d:'M50 20v8m-3-5h6',stroke:'#f0deaa','stroke-width':2},g);
  }
  for(const i of marks){const [x,y]=pAt(def.fs[i]);svg('circle',{cx:x,cy:y,r:6,fill:'#fff3ae',stroke:'#305b54','stroke-width':2},g)}
  if(meeple){
@@ -45,13 +68,20 @@ function tile(def,r,meeple,marks=[]){
  return art;
 }
 export function render(root,v,ctx){
- if(!v)return;
+ if(!v){memory.delete(root);return}
  const old=root.querySelector('.ccn-scroll');let m=memory.get(root);
  if(!m){
-  m={rotation:0,round:null,size:58,camera:null,geometry:null,scores:null,gains:null,fitIndex:0};
+  m={rotation:0,round:null,size:58,camera:null,geometry:null,scores:null,gains:null,fitIndex:0,placement:null,feedback:null};
   memory.set(root,m);
  }
  if(old)rememberCamera(old,m);
+ const lastKey=v.last?v.board.length+':'+v.last.x+','+v.last.y:null;
+ if(lastKey!==m.placement){
+  const fresh=!!m.scores&&!!lastKey&&v.board.length>(m.boardLength??0);
+  m.placement=lastKey;m.gains=null;
+  m.feedback=lastKey?{start:fresh?performance.now():null,groups:completedBy(v.board,v.tiles,v.last)}:null;
+ }
+ m.boardLength=v.board.length;
  if(m.round!==v.round){m.round=v.round;m.rotation=0;m.fitIndex=0}
  const updated=m.scores?v.scores.map((n,i)=>n-(m.scores[i]??n)):[];
  if(updated.some(n=>n>0))m.gains=updated;
@@ -111,12 +141,25 @@ export function render(root,v,ctx){
   col.append(el('small','ccn-muted',(v.phase==='finished'?'Puntuació final':v.remaining+' lloses al munt')+' · '+v.discarded+' descartades'));
   if(preview.childElementCount)controls.append(preview);controls.append(col);component.append(controls);
   if(m.gains?.some(n=>n>0)){
-   const scoring=el('p','ccn-scoring','Punts d’aquesta jugada: '+m.gains.flatMap((n,i)=>n>0?[v.players[i]+' +'+n]:[]).join(' · '));
+   const scoring=el('p','ccn-scoring',(v.phase==='finished'?'Punts del recompte final: ':'Punts d’aquesta jugada: ')+m.gains.flatMap((n,i)=>n>0?[v.players[i]+' +'+n]:[]).join(' · '));
    scoring.setAttribute('role','status');component.append(scoring);
+  }
+  const feedback=el('p','ccn-board-feedback'),stamp=m.feedback;
+  feedback.setAttribute('role','status');
+  feedback.append(el('span','ccn-board-key',v.last?'Última llosa':'Llosa inicial'));
+  if(stamp?.groups.length){
+   const names=stamp.groups.map(g=>({c:'Ciutat completada',r:'Camí completat',m:'Monestir completat'})[g.kind]);
+   const summary=[...new Set(names)].map(n=>n+(names.filter(x=>x===n).length>1?' ×'+names.filter(x=>x===n).length:''));
+   feedback.append(el('span','ccn-board-closed',summary.join(' · ')));
+  }
+  const elapsed=stamp?.start==null?Infinity:performance.now()-stamp.start;
+  const lit=new Map();
+  if(elapsed<1200)for(const {parts} of stamp.groups)for(const {x,y,i} of parts){
+   const key=x+','+y;const indices=lit.get(key)??[];indices.push(i);lit.set(key,indices);
   }
   const scroll=el('div','ccn-scroll');scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Tauler de llosetes; desplaça’t per explorar');scroll.tabIndex=0;
   const board=el('div','ccn-board'),coords=wait?[...v.board,...v.options]:v.board, nav=el('div','ccn-map-tools');
-  component.append(nav,scroll);scroll.append(board);
+  component.append(nav,feedback,scroll);scroll.append(board);
   // Margins let the user center any tile, even one on the edge of a small board.
   const padX=Math.ceil(scroll.clientWidth/(2*m.size))+2,padY=Math.ceil(scroll.clientHeight/(2*m.size))+2;
   const minX=Math.min(...coords.map(p=>p.x))-padX,maxX=Math.max(...coords.map(p=>p.x))+padX;
@@ -125,9 +168,14 @@ export function render(root,v,ctx){
   board.style.width=(maxX-minX+1)*m.size+'px';board.style.height=(maxY-minY+1)*m.size+'px';board.style.setProperty('--tile',m.size+'px');
   function place(n,p){n.style.left=(p.x-minX)*m.size+'px';n.style.top=(p.y-minY)*m.size+'px';board.append(n)}
   for(const p of v.board){
-   const e=el('div','ccn-cell'+(v.last?.x===p.x&&v.last?.y===p.y?' latest':''));
-   e.setAttribute('aria-label','Llosa '+p.x+', '+p.y+(p.m?' · '+v.players[p.m.seat]:''));e.setAttribute('role','img');
-   e.append(tile(v.tiles[p.t],p.r,p.m,onClaim&&claimTile===p?v.claims:[]));place(e,p);
+   const latest=v.last?.x===p.x&&v.last?.y===p.y;
+   const glows=lit.get(p.x+','+p.y)??[];
+   const e=el('div','ccn-cell'+(latest?' latest':'')+(latest&&elapsed<320?' ccn-new':''));
+   e.setAttribute('aria-label',(latest?'Última llosa ':'Llosa ')+p.x+', '+p.y+(p.m?' · '+v.players[p.m.seat]:''));e.setAttribute('role','img');
+   if(elapsed<1200)e.style.setProperty('--ccn-age',-elapsed+'ms');
+   e.append(tile(v.tiles[p.t],p.r,p.m,onClaim&&claimTile===p?v.claims:[],glows));
+   if(latest)e.append(el('span','ccn-latest-mark'));
+   place(e,p);
   }
   if(wait)for(const p of spots){
    const b=button('+',()=>ctx.send({type:'place',x:p.x,y:p.y,r:m.rotation}),'ccn-cell ccn-place');

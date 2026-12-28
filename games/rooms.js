@@ -1,7 +1,7 @@
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const BASE=local?new URL('/polirol/v1',location.href):'https://corona-cega.onrender.com/polirol/v1';
 const game=document.body.dataset.game;
-const uiVersion=game==='bang'?'11':'2';
+const uiVersion=game==='bang'?'11':game==='carcassonne'?'3':'2';
 const $=id=>document.getElementById(id);
 const lobby=$('lobby');
 const board=$('game-board');
