@@ -387,3 +387,101 @@ body[data-game="bang"]:has(.bang-shell) .pr-brand small{display:block;font:650 .
  .bang-store-label span{font-size:.70rem}
  .bang-store-offer .bang-card{flex-basis:68px}
 }
+
+/* Only the already-public equipped cards appear on these seat trays. */
+.bang-shell .bang-equipment-tray{
+ display:flex;align-items:center;gap:2px;min-width:0;max-width:100%;
+ padding-top:2px;border-top:1px solid #c397643b;
+}
+.bang-shell .bang-equip-icon{
+ position:relative;z-index:1;display:grid;place-items:center;
+ flex:0 1 32px;width:32px;min-width:0;min-height:26px;height:26px;padding:1px;
+ border:1px solid #a48d63;border-radius:4px;background:#d7c6a9;color:#372821;
+}
+.bang-shell .bang-equip-icon svg{display:block;width:100%;height:100%;pointer-events:none}
+.bang-shell .bang-equip-icon:hover:not(:disabled),.bang-shell .bang-equip-icon[aria-expanded=true]{
+ border-color:#ffdc95;background:#ffe8b7;box-shadow:0 0 0 1px #edba6d;
+}
+.bang-shell .bang-equip-popover{
+ position:absolute;z-index:4;top:56%;left:50%;transform:translate(-50%,-50%);
+ width:min(248px,47%);box-sizing:border-box;display:grid;grid-template-columns:42px minmax(0,1fr) 26px;gap:6px;align-items:center;
+ padding:7px;background:#211911;border:1px solid #e6b874;border-radius:8px;
+ color:#f8eaca;box-shadow:0 6px 21px #000b;text-align:left;
+}
+.bang-shell .bang-equip-popover[hidden]{display:none}
+.bang-equip-popover>svg{width:100%;height:auto}
+.bang-equip-copy{display:grid;gap:2px;overflow-wrap:anywhere;line-height:1.15}
+.bang-equip-copy small{color:#d4be99;font-size:.66rem}
+.bang-equip-copy strong{color:#ffdc95;font-size:.84rem}
+.bang-equip-copy p{font-size:.73rem;margin:0}
+.bang-shell .bang-equip-close{width:26px;min-height:30px;padding:0;align-self:start;font-size:1.14rem}
+.bang-inspecting .bang-bank,.bang-inspecting .bang-live-feed{opacity:.13}
+@media (orientation:landscape) and (max-height:620px){
+ .bang-shell .bang-equip-icon{flex-basis:26px;width:26px;min-height:20px;height:20px}
+ .bang-shell .bang-equip-popover{width:min(235px,46%);grid-template-columns:31px minmax(0,1fr) 25px;padding:4px;gap:4px}
+ .bang-equip-copy p{font-size:.67rem}
+ .bang-shell.bang-felt-layout .bang-seat:has(.bang-equipment-tray):not(.bang-self){top:clamp(62px,var(--y),calc(100% - 39px))}
+}
+@media (orientation:landscape) and (max-height:620px){
+ .bang-shell.bang-felt-layout .bang-arena[data-seats="7"] .bang-seat{width:clamp(61px,13.3vw,118px)}
+ .bang-arena[data-seats="7"] .bang-seat[data-offset="1"]{--seat-x:8.5%}
+ .bang-arena[data-seats="7"] .bang-seat[data-offset="2"]{--seat-x:23.5%}
+ .bang-arena[data-seats="7"] .bang-seat[data-offset="3"]{--seat-x:39%}
+ .bang-arena[data-seats="7"] .bang-seat[data-offset="4"]{--seat-x:61%}
+ .bang-arena[data-seats="7"] .bang-seat[data-offset="5"]{--seat-x:76.5%}
+ .bang-arena[data-seats="7"] .bang-seat[data-offset="6"]{--seat-x:91.5%}
+ .bang-shell.bang-felt-layout .bang-arena[data-seats="7"] .bang-seat{left:var(--seat-x,var(--x))}
+}
+
+/* A western scorecard, grouped by the winning faction, not by survival. */
+.bang-shell .bang-result{
+ --bang-result-accent:#f0bb69;
+ color:#f8ecd5;box-sizing:border-box;width:min(760px,calc(100% - 24px));
+ max-width:none;max-height:calc(100% - 18px);padding:0;margin:auto;overflow:auto;
+ border:1px solid var(--bang-result-accent);border-radius:16px;
+ background:#251a13;box-shadow:0 12px 58px #000b,0 0 0 3px #241810;
+ overscroll-behavior:contain;
+}
+.bang-shell .bang-result[data-outcome="outlaw"]{--bang-result-accent:#efa990}
+.bang-shell .bang-result[data-outcome="renegade"]{--bang-result-accent:#cfbaff}
+.bang-result::backdrop{background:#100d08bd}
+.bang-result-sheet{padding:18px;display:grid;gap:14px}
+.bang-result-header{
+ display:flex;align-items:center;gap:13px;border:1px solid #af825459;border-radius:10px;padding:13px;
+ background:radial-gradient(ellipse at 9% 50%,#82573170,transparent 58%),linear-gradient(125deg,#4c3322,#2d2018);
+}
+.bang-result-stamp{
+ flex:none;display:grid;place-items:center;width:58px;height:58px;border:1px solid var(--bang-result-accent);
+ border-radius:50%;background:#281b15;color:var(--bang-result-accent);font:32px Georgia,serif;
+ box-shadow:inset 0 0 0 3px #704d34,0 3px 6px #0006;
+}
+.bang-result-verdict{color:var(--bang-result-accent);text-transform:uppercase;letter-spacing:.13em;font-weight:850;font-size:.74rem}
+.bang-result-headline h2{color:#ffebbe;font:700 clamp(1.35rem,4.2vw,2.4rem)/1.07 Georgia,serif;margin:3px 0}
+.bang-result-meta,.bang-result-character{color:#ddc3ab;font-size:.76rem;line-height:1.2}
+.bang-result-section h3{margin:0 0 5px;color:#e5c7a8;font-size:.82rem;font-weight:780}
+.bang-result-winning h3{color:var(--bang-result-accent)}
+.bang-result-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:6px;list-style:none;padding:0;margin:0}
+.bang-result-person{
+ display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border:1px solid #75583f;border-radius:8px;
+ background:#33251c;
+}
+.bang-result-winning .bang-result-person{border-color:var(--bang-result-accent);background:#473223}
+.bang-result-person.bang-result-own{box-shadow:inset 3px 0 #f7deb0}
+.bang-result-portrait{display:block;width:34px;height:34px;flex:none;border:1px solid #ae835b;border-radius:50%;overflow:hidden}
+.bang-result-portrait svg{display:block;width:100%;height:100%}
+.bang-result-bio{display:grid;gap:2px;min-width:0;line-height:1.15;overflow-wrap:anywhere}
+.bang-result-bio strong{font-size:.87rem}
+.bang-result-role{display:flex;align-items:center;gap:5px;color:#ffdc95;font-size:.77rem;font-weight:780}
+.bang-result-actions{display:flex;justify-content:flex-end}
+@media (orientation:landscape) and (max-height:620px){
+ .bang-result-sheet{padding:9px;gap:7px}
+ .bang-result-header{padding:7px;gap:8px}
+ .bang-result-stamp{width:39px;height:39px;font-size:1.4rem}
+ .bang-result-headline h2{font-size:clamp(1.1rem,3.8vw,1.52rem)}
+ .bang-result-roster{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .bang-result-person{padding:4px;gap:4px}
+ .bang-result-portrait{width:23px;height:23px}
+ .bang-result-bio strong,.bang-result-role{font-size:.72rem}
+ .bang-result-character,.bang-result-meta{font-size:.62rem}
+ .bang-shell .bang-result-actions button{min-height:36px;font-size:.75rem}
+}

@@ -1,7 +1,7 @@
 import {actor,finished,nextMove} from './opponents.mjs';
 const $=id=>document.getElementById(id);
 const game=document.body.dataset.game;
-const uiVersion=game==='bang'?'6':'2';
+const uiVersion=game==='bang'?'8':'2';
 const status=$('room-status'),board=$('game-board'),stage=$('game-stage');
 const form=$('lobby-form'),capacity=$('capacity'),name=$('player-name');
 const setText=(id,text)=>{$(id).textContent=text};
@@ -29,6 +29,7 @@ try{
   clearTimeout(timer);epoch++;match=null;render(board,null,{seat:0,send:()=>{}});board.replaceChildren();stage.hidden=true;$('lobby').hidden=false;
   status.removeAttribute('data-repeated-turn');status.textContent='Tria els rivals i comença la partida.';start.focus();
  };
+ function botError(e){refresh('El bot no ha pogut completar la jugada. Pots començar una partida nova.');console.error(e)}
  function refresh(override){
   clearTimeout(timer);
   const end=finished(game,match),seat=actor(game,match),version=epoch;
@@ -38,17 +39,24 @@ try{
   }});
   status.toggleAttribute('data-repeated-turn',game==='bang'&&!override);
   status.textContent=override||(end?messages.done:seat===0?messages.playing:messages.waiting);
-  if(!end&&seat!==0&&!override)timer=setTimeout(()=>{
-   if(version!==epoch||!match)return;
+  if(!end&&seat!==0&&!override){
    try{
-    // Risk starts with many individual troop placements. Group uninterrupted bot placements.
-    do{
-     const bot=actor(game,match);
-     match=E.act(match,bot,nextMove(game,E,match,bot));
-    }while(game==='risk'&&match.phase==='setup'&&actor(game,match)!==0);
-    epoch++;refresh();
-   }catch(e){refresh('El bot no ha pogut completar la jugada. Pots començar una partida nova.');console.error(e)}
-  },game==='risk'&&match.phase==='setup'?200:420);
+    // BANG! leaves time to read each card and response. Quiet hand-offs need less time.
+    const queued=game==='bang'?nextMove(game,E,match,seat):null;
+    const delay=queued?(['end','pass'].includes(queued.type)?850:3000):game==='risk'&&match.phase==='setup'?200:420;
+    timer=setTimeout(()=>{
+     if(version!==epoch||!match)return;
+     try{
+      // Risk starts with many individual troop placements. Group uninterrupted bot placements.
+      do{
+       const bot=actor(game,match);
+       match=E.act(match,bot,queued??nextMove(game,E,match,bot));
+      }while(game==='risk'&&match.phase==='setup'&&actor(game,match)!==0);
+      epoch++;refresh();
+     }catch(e){botError(e)}
+    },delay);
+   }catch(e){botError(e)}
+  }
  }
  form.addEventListener('submit',e=>{
   e.preventDefault();

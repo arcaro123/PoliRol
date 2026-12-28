@@ -1,6 +1,8 @@
 import {cardArt} from './card-art.js?v=1';
 import {newPublicLines,publicEvent,nextStep} from './feedback.js?v=1';
 
+import {buildResult} from './result.js?v=1';
+
 const preferences=new WeakMap();
 function updateFeed(root,stored,node,bank,players,E){
  const {feed}=stored;
@@ -33,6 +35,7 @@ function updateFeed(root,stored,node,bank,players,E){
 
 export function render(root,v,ctx){
  const prev=preferences.get(root);prev?.observer?.disconnect();clearTimeout(prev?.timer);
+ const focusedEquip=root.contains(document.activeElement)&&document.activeElement?.closest('.bang-equip-icon,.bang-equip-close');
  if(!v){preferences.delete(root);root.replaceChildren();return}
  const E=(tag,text,classes)=>{
   const e=document.createElement(tag);if(text)e.textContent=text;if(classes)e.className=classes;return e;
@@ -44,7 +47,8 @@ export function render(root,v,ctx){
  const arrived=newPublicLines(prev?.feed===feed?prev.log:null,v.log);
  feed.pending.push(...arrived.map(line=>({line})));
  feed.pending=feed.pending.slice(-5);
- const stored={log:[...v.log],feed,choosingMarket:q?.kind==='store'&&q.to===seat,discard:!!(prev?.discard&&prev.turn===v.turnNumber&&v.inTurn&&!v.canEnd),turn:v.turnNumber};
+ const wasResultOpen=root.querySelector('.bang-result')?.open??false;
+ const stored={winner:v.winner,equipment:prev?.equipment??null,log:[...v.log],feed,choosingMarket:q?.kind==='store'&&q.to===seat,discard:!!(prev?.discard&&prev.turn===v.turnNumber&&v.inTurn&&!v.canEnd),turn:v.turnNumber};
  preferences.set(root,stored);
  const scrollLeft=root.querySelector('.bang-own-hand')?.scrollLeft??0;
  const allowedResponse=Boolean(q&&q.to===seat&&!v.winner);
@@ -52,6 +56,7 @@ export function render(root,v,ctx){
  const play=E('div','','bang-play'), side=E('div','','bang-side');
  const arena=E('section','','bang-arena');
  arena.setAttribute('aria-label','Taula de BANG!');
+ arena.dataset.seats=v.p.length;
  arena.append(E('div','','bang-felt'));
  const tableStatus=E('div','','bang-table-status');
  const step=nextStep(v,seat);
@@ -97,6 +102,30 @@ export function render(root,v,ctx){
  const feedNode=E('div','','bang-live-feed');
  feedNode.setAttribute('role','status');feedNode.setAttribute('aria-atomic','true');
  arena.append(feedNode);
+ const equipPanel=E('aside','','bang-equip-popover');
+ equipPanel.setAttribute('aria-label','Detall de la carta equipada');
+ equipPanel.hidden=true;arena.append(equipPanel);
+ const equipButtons=new Map();
+ function showEquipment(key,returnTo=null){
+  const entry=equipButtons.get(key);
+  stored.equipment=entry?key:null;
+  for(const [id,{button}] of equipButtons)button.setAttribute('aria-expanded',String(id===stored.equipment));
+  equipPanel.hidden=!entry;
+  arena.classList.toggle('bang-inspecting',!!entry);
+  equipPanel.replaceChildren();
+  if(!entry){returnTo?.focus({preventScroll:true});return}
+  const {card,owner,button}=entry;
+  const text=E('div','','bang-equip-copy');
+  text.append(E('small',owner),E('strong',card.name),E('p',card.text));
+  const close=B('×',()=>showEquipment(null,button),'bang-equip-close');
+  close.setAttribute('aria-label','Tanca el detall');
+  equipPanel.append(cardArt(card.k),text,close);
+ }
+ arena.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&stored.equipment!==null){
+   e.preventDefault();showEquipment(null,equipButtons.get(stored.equipment)?.button);
+  }
+ });
  const around={
   4:[[14,56],[50,19],[86,56]],
   5:[[14,65],[29,19],[71,19],[86,65]],
@@ -108,6 +137,7 @@ export function render(root,v,ctx){
   const own=rival.seat===seat;
   const spot=E('article','','bang-seat'+(own?' bang-self':'')+(rival.seat===v.turn?' bang-current':'')+(q?.to===rival.seat?' bang-waiting':'')+(rival.dead?' bang-eliminated':''));
   const anchor=p?(rival.seat-seat+v.p.length)%v.p.length:rival.seat;
+  spot.dataset.offset=anchor;
   const pos=anchor===0?[50,84]:positions[anchor-1];
   spot.style.setProperty('--x',pos[0]+'%');spot.style.setProperty('--y',pos[1]+'%');
   const name=E('div','','bang-seat-name');
@@ -119,8 +149,6 @@ export function render(root,v,ctx){
   spot.append(name,E('p',rival.character,'bang-character'));
   const stats=rival.dead?'Fora de joc':Math.max(0,rival.hp)+'/'+rival.max+' ♥'+(rival.distance!==null&&!own?' · dist. '+rival.distance:'');
   const statNode=E('p',stats,'bang-muted bang-seat-stats');
-  const eq=rival.table.map(c=>c.name).join(', ');
-  if(eq){const shown=E('span',' · ◈','bang-equipment-note');shown.title=eq;shown.setAttribute('aria-label','Equipament: '+eq);statNode.append(shown)}
   spot.append(statNode);
   if(!own&&!rival.dead){
    const closed=E('div','','bang-closed-hand');closed.setAttribute('aria-label',rival.count+' cartes tapades');closed.setAttribute('role','img');
@@ -128,6 +156,20 @@ export function render(root,v,ctx){
    for(let i=0;i<rival.count;i++){const miniature=E('span','','bang-back-mini');miniature.setAttribute('aria-hidden','true');closed.append(miniature)}
    const count=E('strong',String(rival.count),'bang-card-count');count.setAttribute('aria-hidden','true');closed.append(count);
    spot.append(closed);
+  }
+  if(rival.table.length){
+   const tray=E('div','','bang-equipment-tray');
+   tray.setAttribute('role','group');tray.setAttribute('aria-label','Equipament de '+rival.name);
+   for(const card of rival.table){
+    const key=rival.seat+':'+card.id;
+    const icon=B('',()=>showEquipment(stored.equipment===key?null:key),'bang-equip-icon');
+    icon.title=card.name;icon.dataset.equipKey=key;
+    icon.setAttribute('aria-label',card.name+' · '+rival.name);
+    icon.setAttribute('aria-expanded','false');
+    icon.append(cardArt(card.k));
+    tray.append(icon);equipButtons.set(key,{card,owner:rival.name,button:icon});
+   }
+   spot.append(tray);
   }
   const target=B('Tria '+rival.name,()=>chooseTarget(rival.seat),'bang-seat-target');
   target.hidden=true;spot.append(target);seating.append(spot);spots.set(rival.seat,{spot,target});
@@ -142,6 +184,7 @@ export function render(root,v,ctx){
   const copy=E('div','','bang-role-copy');copy.append(E('p',v.goal),E('p',p.ability,'bang-muted'));
   role.append(label,copy);shell.append(role);
  }
+ showEquipment(stored.equipment);
  const publicEquipment=v.p.filter(person=>person.table.length);
  if(publicEquipment.length){
   const equipment=E('details','','bang-log bang-public-equipment');equipment.open=root.querySelector('.bang-public-equipment')?.open??false;
@@ -156,6 +199,8 @@ export function render(root,v,ctx){
  command.append(announce,ctl);side.append(command);
  let sidMode=false,sidCards=[],activeCard=null,activeTarget=null;
  const sendA=action=>send(action);
+ const result=buildResult(v,seat,{E,B,portrait});
+ if(result){ctl.append(result.reopen);shell.append(result.panel)}
  const winner={law:'Guanya el bàndol del xèrif!',outlaw:'Guanyen els bandolers!',renegade:'Guanya el renegat!'};
  const heres=allowedResponse;
  if(v.winner)announce.textContent=winner[v.winner]||'Partida acabada';
@@ -336,10 +381,15 @@ export function render(root,v,ctx){
  const notes=E('details','','bang-log');notes.classList.add('bang-record');notes.open=root.querySelector('.bang-record')?.open??false;notes.append(E('summary','Registre públic · '+v.log.length+' últims avisos'));
  const ordered=E('ol');for(const line of [...v.log].reverse().slice(0,12))ordered.append(E('li',line));notes.append(ordered);shell.append(notes);
  const help=E('details','','bang-log');help.append(E('summary','Com es juga?'),
-  E('p','Cada torn robes, jugues les cartes que vulguis i descartes fins al límit de vida. Quan et toca respondre, busca les cartes ressaltades a la teva mà. Les cartes del teu rol i de la teva mà només les veus tu.'),
+  E('p','Cada torn robes, jugues les cartes que vulguis i descartes fins al límit de vida. Quan et toca respondre, busca les cartes ressaltades a la teva mà. Toca l’equipament sota un jugador per llegir-ne l’efecte. El teu rol i les cartes de la teva mà només els veus tu.'),
   E('p','Adaptació no oficial del joc d’Emiliano Sciarra (DV Games). Il·lustracions i interfície pròpies. Lucky Duke tria automàticament la prova que el beneficia.'));
  const rule=E('a','Reglament original de DV Games');rule.href='https://bang.dvgiochi.com/download.php?lang=en';rule.target='_blank';rule.rel='noopener';help.append(rule);shell.append(help);
  root.replaceChildren(shell);
+ if(result&&(!prev?.winner||wasResultOpen))result.panel.showModal();
+ if(focusedEquip){
+  const next=focusedEquip.dataset.equipKey?equipButtons.get(focusedEquip.dataset.equipKey)?.button:equipPanel.querySelector('button');
+  next?.focus({preventScroll:true});
+ }
  if(stored.choosingMarket&&!prev?.choosingMarket&&matchMedia('(orientation: landscape) and (max-height:620px)').matches
     &&arena.getBoundingClientRect().top<0)window.scrollTo({top:0,behavior:'instant'});
  updateFeed(root,stored,feedNode,bank,v.p,E);
