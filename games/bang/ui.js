@@ -1,4 +1,4 @@
-import {cardArt} from './card-art.js?v=1';
+import {cardArt} from './card-art.js?v=2';
 import {newPublicLines,publicEvent,nextStep} from './feedback.js?v=1';
 
 import {buildResult} from './result.js?v=1';

@@ -1,7 +1,7 @@
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const BASE=local?new URL('/polirol/v1',location.href):'https://corona-cega.onrender.com/polirol/v1';
 const game=document.body.dataset.game;
-const uiVersion=game==='bang'?'8':'2';
+const uiVersion=game==='bang'?'10':'2';
 const $=id=>document.getElementById(id);
 const lobby=$('lobby');
 const board=$('game-board');
@@ -22,6 +22,8 @@ const params=new URLSearchParams(location.search);
 const joinCode=(params.get('sala')||'').trim().toUpperCase();
 const grouped=params.has('grup');
 const KEY='polirol.room.v1:'+game;
+const GROUP_CHARACTER='polirol.bang.group-character-entered.v1';
+let catalog=null,roomCharacter=null,groupCharacter=null,holdGroup=false;
 let ticket=null,room=null,revision=-1,pollTimer,wait=1700,busy=false,closed=false,stamp='',renderGame=null;
 let copyingTimer=0,netError=false,epoch=0,lastOnline=0;
 const prefix='Tria un sobrenom i convida els altres jugadors.';
@@ -55,6 +57,7 @@ function setButtons(){
   startBtn.disabled=busy||!room.players.every(p=>p.ready&&p.online)||room.players.length<Number(capacity.dataset.min);
   leaveBtn.disabled=busy;
  }
+ if(roomCharacter)roomCharacter.select.disabled=busy||Boolean(room?.started);
  stage.setAttribute('aria-busy',String(busy));
 }
 async function warmServer(){
@@ -74,7 +77,7 @@ async function request(m){
  return data;
 }
 function reset(){
- clearTimeout(pollTimer);ticket=null;room=null;revision=-1;stamp='';saveTicket();
+ clearTimeout(pollTimer);ticket=null;room=null;revision=-1;stamp='';holdGroup=false;groupCharacter?.remove();groupCharacter=null;saveTicket();
  stage.hidden=true;board.replaceChildren();roster.hidden=true;lobby.hidden=grouped;idle.hidden=grouped;
 }
 function renderRoster(){
@@ -88,6 +91,11 @@ function renderRoster(){
    if(p.online)meta.classList.add('present');
    li.append(n,meta);return li;
   }));
+ }
+ if(roomCharacter){
+  roomCharacter.panel.hidden=room.started||room.grouped||Boolean(room.termination)||!Object.hasOwn(own,'character');
+  const taken=room.players.filter((_,i)=>i!==room.seat).map(p=>p.character);
+  roomCharacter.sync(own.character,taken,busy);
  }
  if(readyBtn.getAttribute('aria-pressed')!==String(own.ready)){
   readyBtn.textContent=own.ready?'Treure «A punt»':'Estic a punt';
@@ -133,11 +141,11 @@ function apply(next){
  setButtons();
 }
 function schedule(){
- clearTimeout(pollTimer);if(!ticket||closed)return;
+ clearTimeout(pollTimer);if(!ticket||closed||holdGroup)return;
  pollTimer=setTimeout(poll,document.hidden?Math.max(wait,9500):wait);
 }
 async function poll(){
- if(!ticket||closed)return;
+ if(!ticket||closed||holdGroup)return;
  if(busy){schedule();return}
  const original=ticket, version=epoch;
  try{
@@ -165,7 +173,44 @@ async function change(m){
  }catch(e){
   if(e.code==='missing'||e.code==='ticket')reset();
   sendStatus(e.message||'La connexió ha fallat. Torna-ho a provar.',true);
- }finally{busy=false;setButtons();schedule()}
+ }finally{
+  busy=false;
+  if(m.op==='character'&&room)renderRoster();
+  setButtons();schedule();
+ }
+}
+function groupAlreadyEntered(code){
+ try{return sessionStorage.getItem(GROUP_CHARACTER+':'+code)==='1'}catch{return false}
+}
+async function openManaged(roomTicket){
+ holdGroup=Boolean(catalog&&!groupAlreadyEntered(roomTicket.code));
+ ticket=roomTicket;sendStatus('Obrint la partida amb el grup…');
+ if(!holdGroup){poll();return}
+ try{
+  const res=await fetch(BASE,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(6000)});
+  const meta=res.ok?await res.json():null;
+  if(!meta?.games?.some(g=>g.id==='bang'&&g.characterSelection===true)){holdGroup=false;poll();return}
+ }catch{holdGroup=false;poll();return}
+ const sheet=document.createElement('section');
+ sheet.className='game-panel bang-group-character';
+ const heading=document.createElement('h2');heading.textContent='Tria el personatge';
+ const picker=catalog.characterPicker();
+ const enter=document.createElement('button');enter.type='button';enter.className='primary';enter.textContent='Entra a la partida';
+ const note=document.createElement('p');note.setAttribute('role','status');
+ const markEntered=()=>{
+  try{sessionStorage.setItem(GROUP_CHARACTER+':'+roomTicket.code,'1')}catch{}
+  groupCharacter=null;sheet.remove();holdGroup=false;poll();
+ };
+ enter.onclick=async()=>{
+  enter.disabled=true;picker.select.disabled=true;note.textContent='Reservant el personatge…';
+  try{await request({...roomTicket,game,op:'character',character:picker.select.value||null});markEntered()}
+  catch(e){
+   if(e.code==='started'){markEntered();return}
+   note.textContent=e.message;enter.disabled=false;picker.select.disabled=false;
+  }
+ };
+ sheet.append(heading,picker.panel,enter,note);roster.before(sheet);groupCharacter=sheet;
+ sendStatus('Tria amb qui vols jugar o deixa-ho a l’atzar.');
 }
 connectBtn.addEventListener('click',async()=>{
  clearTimeout(copyingTimer);
@@ -199,12 +244,17 @@ try{
  if(typeof g.render!=='function')throw Error('Missing game renderer');
  renderGame=g.render;
  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./'+game+'/styles.css?v='+uiVersion;document.head.append(sheet);
+ if(game==='bang'){
+  catalog=await import('./bang/characters.mjs?v=1');
+  roomCharacter=catalog.characterPicker({onChange:character=>{if(room&&!room.started)change({op:'character',character})}});
+  roomCharacter.panel.hidden=true;roster.insertBefore(roomCharacter.panel,$('lobby-controls'));
+ }
  if(grouped){
   lobby.hidden=true;idle.hidden=true;
   const {getGroup}=await import('./group-bridge.js?v=2');
   const bridge=getGroup(game,{
-   onManaged:({roomTicket})=>{if(!ticket&&roomTicket){ticket=roomTicket;sendStatus('Obrint la partida amb el grup…');poll()}},
-   onEnded:message=>{if(!ticket){sendStatus(message||'La partida ha acabat. Torna a la sala de grup.');}},
+   onManaged:({roomTicket})=>{if(!ticket&&roomTicket)openManaged(roomTicket)},
+   onEnded:message=>{if(holdGroup){reset();sendStatus(message||'La partida ha acabat. Torna a la sala de grup.')}else if(!ticket){sendStatus(message||'La partida ha acabat. Torna a la sala de grup.');}},
    onError:()=>{sendStatus('Obre primer la sala de grup amb el teu sobrenom.',true)}
   });
   if(!bridge)sendStatus('Enllaç de grup incomplet. Torna a la sala.',true);

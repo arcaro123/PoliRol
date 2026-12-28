@@ -1,17 +1,23 @@
 import {actor,finished,nextMove} from './opponents.mjs';
 const $=id=>document.getElementById(id);
 const game=document.body.dataset.game;
-const uiVersion=game==='bang'?'8':'2';
+const uiVersion=game==='bang'?'10':'2';
 const status=$('room-status'),board=$('game-board'),stage=$('game-stage');
 const form=$('lobby-form'),capacity=$('capacity'),name=$('player-name');
 const setText=(id,text)=>{$(id).textContent=text};
 const messages={playing:'És el teu torn.',waiting:'Els bots estan jugant…',done:'Partida acabada. Pots començar-ne una altra.'};
-let match,timer,epoch=0;
+let match,timer,epoch=0,characterPicker=null;
 try{
- const [{default:E},{render}]=await Promise.all([import('./'+game+'-engine.mjs'),import('../'+game+'/ui.js?v='+uiVersion)]);
+ const [{default:E},{render}]=await Promise.all([import('./'+game+'-engine.mjs'+(game==='bang'?'?v=2':'')),import('../'+game+'/ui.js?v='+uiVersion)]);
  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='../games/'+game+'/styles.css?v='+uiVersion;document.head.append(sheet);
  try{name.value=localStorage.getItem('polirol.nickname.v1')||''}catch{}
  name.required=false;name.placeholder='Tu';
+ if(game==='bang'){
+  const catalog=await import('../bang/characters.mjs?v=1');
+  characterPicker=catalog.characterPicker();
+  const choice=characterPicker.panel;
+  capacity.closest('label').after(choice);
+ }
  document.querySelector('.pr-options .pr-kicker').textContent='Partida en solitari';
  document.querySelector('.pr-options h2').textContent='Juga amb bots';
  document.querySelector('.pr-facts li:nth-child(2)').textContent='Amb bots';
@@ -62,7 +68,7 @@ try{
   e.preventDefault();
   const count=Number(capacity.value);
   const playerName=name.value.trim()||'Tu';
-  match=E.create([playerName,...Array.from({length:count-1},(_,i)=>'Bot '+(i+1))]);
+  match=E.create([playerName,...Array.from({length:count-1},(_,i)=>'Bot '+(i+1))],characterPicker?{characters:[characterPicker.select.value||null]}:undefined);
   epoch++;status.classList.remove('is-error');
   $('lobby').hidden=true;stage.hidden=false;refresh();heading.focus();
  });

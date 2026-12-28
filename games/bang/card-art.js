@@ -12,20 +12,50 @@ const hat=(color=wood)=>p('M31 35 36 20 44 18 49 23 55 19 63 21 69 36Q82 35 85 4
 const card=(x,y,angle)=>g(`translate(${x} ${y}) rotate(${angle})`,box(-8,-11,16,22,paper,2)+p('M0-5 4 0 0 5-4 0Z',red)+h('M-6-8h2m8 16h2'));
 const mug=(x,y,scale)=>g(`translate(${x} ${y}) scale(${scale})`,p('M20 5H30Q40 6 35 22 33 28 23 29V24Q32 24 31 15 31 11 23 11Z',brass)+p('M0 4H24L21 34Q12 39 3 34Z',brass)+p('M0 6Q-4 3 0-2 4-6 9-3 13-9 18-3 24-5 25 0 30 7 21 8L17 7 14 12 10 7 5 9Z','#fff2cc')+h('M6 13l1 18m4-17 1 19m6-21-1 20'));
 const wheel=(x,y,r)=>e(x,y,r,r,brass)+e(x,y,r-2,r-2,paper)+p(`M${x-r+2} ${y}h${r*2-4}M${x} ${y-r+2}v${r*2-4}m-${r*.55} -${r*.45} ${r*1.1} -${r*1.1}`)+e(x,y,2,2,wood);
-const coach=(fargo)=>p('M20 47 27 37 28 24Q44 19 65 24L70 36 83 40 83 48Z',fargo?red:wood)+box(31,26,32,14,fargo?brass:paper,1)+p('M47 27v13m-13-13 9 10m7-10 10 10')+p('M22 48h60M28 22q20-6 38 0m3 16h13')+(fargo?box(68,31,12,8,brass)+p('M72 31v8m5-7v7'):p('M32 20v-3h14v2m3 0v-4h13v5'))+wheel(34,52,10)+wheel(69,51,13);
-const front=(top,body)=>p('M25 25H79V61H25Z',body)+top+box(46,45,13,16,wood)+box(31,43,9,10,paper)+box(66,43,9,10,paper)+p('M35 44v8m36-8v8M19 62h66M27 58h16m18 0h15')+h('M28 54h14m-13-15h45m-48-4h49m-51 26h54');
+const arrow=(x,y,r,k)=>g(`translate(${x} ${y}) rotate(${r}) scale(${k})`,
+ p('M2-1.6H52V1.6H2Z','#ad6c37',ink,1.3)+p('M1-7 11-7 20 0 11 7H1L8 0Z',red,ink,1.4)+
+ p('M47-7 63 0 47 7 50 0Z',steel,ink,1.65)+p('M51 0h9','none',paper,1));
+const numberSeal=(x,y,n)=>e(x,y,9,9,'#694631')+
+ g(`translate(${x} ${y})`,p('M-6 0h4m-2-2v4'+(n===2?'m5-4q0-2 2-2h1q2 0 2 2 0 1-5 5h5':'m5-7h4l-2 3q4 0 2 3-1 2-4 0'),
+ 'none','#fff0bc',1.45));
+const stagecoach=wheel(30,53,10)+wheel(67,51,13)+
+ p('M18 47 24 40 27 21Q46 17 70 21L73 38 86 41 83 48Z','#ad623b')+
+ p('M25 22Q46 16 70 21L71 27H24Z','#367773')+
+ box(30,28,34,13,paper,2)+p('M44 28v13m8-13v13m-19-9 5 5m16-5 5 5')+
+ p('M18 46h65m-5-8h8','none',ink,2)+h('M10 55h8m-5 5h11');
+const strongbox=p('M18 39 30 25H75L85 37 74 47H21Z','#9dab9a',ink,2)+
+ p('M18 39H74V62H18Z','#416461',ink,2)+p('M74 39 85 34V54L74 62Z','#2e4a4b',ink,2)+
+ p('M25 39 36 25h6L31 39v23h-6ZM61 39 72 25h6L67 39v23h-6Z',brass)+
+ box(39,44,14,11,brass,2)+e(46,49,1.5,2.1,ink,ink,1)+p('M35 32h24m-26 26h5m18 0h4','none','#c7d7ad',1.25);
+const tavern=p('M25 22V15H74V22H79V64H21V22Z','#a15e39',ink,2)+
+ p('M25 24H75M26 31H74M24 59H77','none','#6d432e',1.3)+
+ p('M34 34Q50 22 66 34V63H34Z','#4a2d23',ink,2)+
+ p('M36 40q7-4 13 0v15q-6-4-13 0Zm15 0q7-4 13 0v15q-7-4-13 0Z','#e7ad5e')+
+ p('M44 42v8m12-8v8','none','#7a492e',1.1)+
+ p('M20 63H80M15 66H85','none',ink,1.7)+
+ p('M27 32v11m45-11v11','none',ink,1.8)+
+ box(24,36,6,9,brass,2)+box(69,36,6,9,brass,2)+g('translate(38 12) scale(.34)',mug(0,0,1.6));
+const market=p('M16 33H84V62H16Z','#47615b',ink,2)+
+ p('M22 35H78V58H22Z','#293c3b',ink,1.7)+
+ p('M20 20H80L91 36Q88 42 79 38 72 43 63 38 56 43 50 38 43 43 36 38 25 43 20 38 11 42 9 36Z','#9b4e3a',ink,2)+
+ p('M28 21H40L36 38Q30 42 21 38ZM45 21H55L57 38Q50 41 43 38ZM64 21H73L80 38Q74 42 64 38Z','#f3d09a',ink,1.2)+
+ box(22,46,19,15,'#af7645',1)+box(57,48,21,13,'#c38b4e',1)+
+ p('M23 47l17 13m0-13L23 60m36-11 17 11m0-11L59 60','none','#654631',1.55)+
+ e(46,53,3.8,4.2,red)+e(52,54,3.6,4,brass)+p('M13 63H87','none',ink,1.9);
 const arts={
  bang:star(83,29)+p('M81 22l1-8m5 17 7-4m-9 10 6 6','none',red,1.8)+g('rotate(-12 48 44)',revolver())+p('M12 49h10m-9 6h6','none',red,1.4),
  miss:p('M94 23Q68 17 51 30L34 44m62-15Q74 22 61 29M90 17l-15-1','none',red,1.6)+p('M66 51 75 55 68 55 73 59 63 58 58 61 31 61 45 45Z',green)+g('rotate(-23 53 36) translate(9 9) scale(.8)',hat(green))+p('M22 49l8-6m-5 13 9-5m-8 12 9-4'),
  beer:mug(34,24,1.05)+star(23,36)+star(76,29),
- saloon:front(p('M20 25 26 17H78L84 25Z',red)+box(29,25,46,12,brass)+p('M48 28h8v6h-8z',red),wood)+p('M20 40h64m-63 2h62'),
- coach:coach(false), wells:coach(true)+star(16,25)+h('M8 57h13m-10 4h16m55-4h10'),
+ saloon:tavern,
+ coach:stagecoach+numberSeal(78,20,2),
+ wells:strongbox+numberSeal(78,20,3),
  panic:card(39,31,-16)+card(51,32,14)+p('M78 58 68 50 60 46 56 41 52 42 52 46 40 41Q35 41 39 46L49 52 45 55 53 61 70 63Z',paper)+p('M70 52 84 54 81 66 66 63Z',red)+h('M73 56l-2 6m5-5-2 6')+p('M26 18l7 7m-14 3 9 3m40-14-4 7','none',red,1.6),
  cat:g('translate(45 0) scale(.55)',hat(red))+card(37,44,-21)+card(49,44,3)+card(61,44,24)+p('M26 59l48-15m-38 21 48-15','none',red,1.6),
  duel:g('translate(0 11) scale(.66)',revolver(steel,wood))+g('translate(100 11) scale(-.66 .66)',revolver(brass,wood))+p('M51 18l-7 11h7l-4 10 12-14h-7l5-7z',brass),
  gatling:wheel(43,54,10)+wheel(68,54,10)+p('M40 48 48 38H59L69 49Z',wood)+p('M27 31 73 24 87 27 87 35 37 44 29 40Z',steel)+box(41,24,12,17,wood)+e(85,31,4,5,brass)+h('M54 31 80 27m-26 8 26-4m-24 8 24-5m-56 2-7 2'),
- indians:p('M28 58Q74 50 66 13L28 58Z',paper)+p('M26 61 71 12m-5 4 6-3-1 8m-39 30-8 1 1 7 7-2','none',ink,2)+p('M36 44Q39 23 23 18 28 37 36 44ZM73 55Q94 41 83 29 74 37 73 55Z',red)+h('M24 21l17 30m42-20-13 28m-46-31 7 1m50 7 4 2m-48 7 4 1'),
- store:front(p('M23 27 30 21H74L83 27 87 39H18Z',brass)+p('M27 25h5l-3 14h-7zm13 0h6l-1 14h-7zm14 0h6l2 14h-7zm14 0h6l8 14h-7z',red),green),
+ indians:p('M13 42 30 35M14 56l16-6M23 63l12-5M60 26l12-5','none','#8f6842',1.7)+
+  arrow(16,36,-22,.91)+arrow(18,53,-22,1.13)+arrow(27,65,-22,.93),
+ store:market,
  barrel:p('M30 25Q24 42 30 59Q48 69 68 59 75 42 68 25Z',wood)+e(49,26,20,7,brass)+p('M27 33Q50 40 71 33L72 38Q48 45 26 38ZM26 51Q49 59 72 51L70 57Q49 65 28 57Z',steel)+h('M35 29l4 4m5-7 7 5m5-5 7 4m-25 13 2 11m6-10v12m12-13-1 11m8-14-2 12'),
  dynamite:g('rotate(-16 50 45)',box(26,35,48,9,red,4)+box(25,45,48,9,red,4)+box(26,55,48,7,red,3)+box(43,34,12,30,brass,2)+p('M72 38Q86 39 82 24','none',ink,2))+star(77,14)+p('M88 17l6-3m-9 7 4 4','none',red,1.7),
  jail:box(31,24,42,38,wood)+box(36,28,32,31,steel)+p('M43 29v29m8-29v29m8-29v29M36 33h32m-32 19h32','none',ink,2)+p('M25 64h52m-51-4h4m43-4h6m-1-8h4m-60 2h7m43-15h6')+star(18,30),

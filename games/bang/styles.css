@@ -485,3 +485,18 @@ body[data-game="bang"]:has(.bang-shell) .pr-brand small{display:block;font:650 .
  .bang-result-character,.bang-result-meta{font-size:.62rem}
  .bang-shell .bang-result-actions button{min-height:36px;font-size:.75rem}
 }
+
+.bang-character-picker{
+ min-width:0;margin:6px 0;padding:10px 12px;border:1px solid #aa8555;border-radius:10px;
+ background:#32241b;color:#f8e6c6;
+}
+.bang-character-picker label{display:grid;gap:4px;color:#ffe0a2;font-weight:800}
+.bang-character-picker select{
+ width:100%;min-height:44px;box-sizing:border-box;padding:6px 9px;
+ border:1px solid #c09b6d;border-radius:7px;background:#1f1813;color:#ffefcf;font:inherit;
+}
+.bang-character-picker select:focus-visible{outline:2px solid #ffe3a2;outline-offset:2px}
+.bang-character-picker .bang-character-ability{margin:6px 0 0;font-size:.88rem;line-height:1.35}
+.bang-character-picker .bang-character-rule{margin:4px 0 0;font-size:.73rem;color:#d9bfa5}
+.bang-group-character{max-width:530px;margin:12px auto;padding:10px 13px;color:#ffefcf}
+.bang-group-character h2{margin:0 0 4px;color:#ffdf9d}
