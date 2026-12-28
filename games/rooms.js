@@ -1,7 +1,7 @@
 const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const BASE=local?new URL('/polirol/v1',location.href):'https://corona-cega.onrender.com/polirol/v1';
 const game=document.body.dataset.game;
-const uiVersion=game==='bang'?'10':'2';
+const uiVersion=game==='bang'?'11':'2';
 const $=id=>document.getElementById(id);
 const lobby=$('lobby');
 const board=$('game-board');
@@ -23,7 +23,7 @@ const joinCode=(params.get('sala')||'').trim().toUpperCase();
 const grouped=params.has('grup');
 const KEY='polirol.room.v1:'+game;
 const GROUP_CHARACTER='polirol.bang.group-character-entered.v1';
-let catalog=null,roomCharacter=null,groupCharacter=null,holdGroup=false;
+let catalog=null,roomCharacter=null,groupCharacter=null,holdGroup=false,offerRoom=null;
 let ticket=null,room=null,revision=-1,pollTimer,wait=1700,busy=false,closed=false,stamp='',renderGame=null;
 let copyingTimer=0,netError=false,epoch=0,lastOnline=0;
 const prefix='Tria un sobrenom i convida els altres jugadors.';
@@ -52,12 +52,12 @@ function rememberName(){try{localStorage.setItem('polirol.nickname.v1',nameInput
 function setButtons(){
  lobby.querySelectorAll('button').forEach(b=>b.disabled=busy);
  if(room){
-  readyBtn.disabled=busy;
+  readyBtn.disabled=busy||Boolean(roomCharacter&&!roomCharacter.panel.hidden&&!room.players[room.seat].ready&&!room.players[room.seat].character);
   startBtn.hidden=room.started||!room.host;
   startBtn.disabled=busy||!room.players.every(p=>p.ready&&p.online)||room.players.length<Number(capacity.dataset.min);
   leaveBtn.disabled=busy;
  }
- if(roomCharacter)roomCharacter.select.disabled=busy||Boolean(room?.started);
+ if(roomCharacter)roomCharacter.panel.disabled=busy||Boolean(room?.started);
  stage.setAttribute('aria-busy',String(busy));
 }
 async function warmServer(){
@@ -77,7 +77,7 @@ async function request(m){
  return data;
 }
 function reset(){
- clearTimeout(pollTimer);ticket=null;room=null;revision=-1;stamp='';holdGroup=false;groupCharacter?.remove();groupCharacter=null;saveTicket();
+ clearTimeout(pollTimer);ticket=null;room=null;revision=-1;stamp='';holdGroup=false;groupCharacter?.remove();groupCharacter=null;offerRoom=null;saveTicket();
  stage.hidden=true;board.replaceChildren();roster.hidden=true;lobby.hidden=grouped;idle.hidden=grouped;
 }
 function renderRoster(){
@@ -95,7 +95,11 @@ function renderRoster(){
  if(roomCharacter){
   roomCharacter.panel.hidden=room.started||room.grouped||Boolean(room.termination)||!Object.hasOwn(own,'character');
   const taken=room.players.filter((_,i)=>i!==room.seat).map(p=>p.character);
-  roomCharacter.sync(own.character,taken,busy);
+  if(!roomCharacter.panel.hidden){
+   const prior=offerRoom===room.code?roomCharacter.options:[own.character].filter(Boolean);
+   const options=Array.isArray(room.characterOptions)?room.characterOptions:catalog.makeCharacterOffer(prior,taken);
+   offerRoom=room.code;roomCharacter.sync(own.character,options,busy);
+  }
  }
  if(readyBtn.getAttribute('aria-pressed')!==String(own.ready)){
   readyBtn.textContent=own.ready?'Treure «A punt»':'Estic a punt';
@@ -175,7 +179,13 @@ async function change(m){
   sendStatus(e.message||'La connexió ha fallat. Torna-ho a provar.',true);
  }finally{
   busy=false;
-  if(m.op==='character'&&room)renderRoster();
+  if(m.op==='character'&&room){
+   if(!Array.isArray(room.characterOptions)&&roomCharacter?.value&&!room.players[room.seat].character){
+    const attempted=roomCharacter.value;
+    roomCharacter.sync(null,catalog.makeCharacterOffer(roomCharacter.options,[attempted,...room.players.map(p=>p.character)]));
+   }
+   renderRoster();
+  }
   setButtons();schedule();
  }
 }
@@ -186,31 +196,56 @@ async function openManaged(roomTicket){
  holdGroup=Boolean(catalog&&!groupAlreadyEntered(roomTicket.code));
  ticket=roomTicket;sendStatus('Obrint la partida amb el grup…');
  if(!holdGroup){poll();return}
+ let supportsOffer=false;
  try{
   const res=await fetch(BASE,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(6000)});
   const meta=res.ok?await res.json():null;
-  if(!meta?.games?.some(g=>g.id==='bang'&&g.characterSelection===true)){holdGroup=false;poll();return}
+  const bang=meta?.games?.find(g=>g.id==='bang');
+  if(!bang?.characterSelection){holdGroup=false;poll();return}
+  supportsOffer=bang.characterOfferSize===3;
  }catch{holdGroup=false;poll();return}
  const sheet=document.createElement('section');
  sheet.className='game-panel bang-group-character';
  const heading=document.createElement('h2');heading.textContent='Tria el personatge';
- const picker=catalog.characterPicker();
- const enter=document.createElement('button');enter.type='button';enter.className='primary';enter.textContent='Entra a la partida';
+ const enter=document.createElement('button');enter.type='button';enter.className='primary';enter.textContent='Entra a la partida';enter.disabled=true;
+ const picker=catalog.characterPicker({onChange:()=>{enter.disabled=false}});
  const note=document.createElement('p');note.setAttribute('role','status');
  const markEntered=()=>{
   try{sessionStorage.setItem(GROUP_CHARACTER+':'+roomTicket.code,'1')}catch{}
   groupCharacter=null;sheet.remove();holdGroup=false;poll();
  };
+ const refreshOffer=async(exclude=null)=>{
+  if(supportsOffer){
+   const state=await request({...roomTicket,game,op:'character-options'});
+   if(state.started||state.termination){markEntered();return false}
+   picker.sync(state.players[state.seat].character,state.characterOptions);
+  }else picker.sync(null,catalog.makeCharacterOffer(picker.options,exclude?[exclude]:[]));
+  enter.disabled=!picker.value;return true;
+ };
  enter.onclick=async()=>{
-  enter.disabled=true;picker.select.disabled=true;note.textContent='Reservant el personatge…';
-  try{await request({...roomTicket,game,op:'character',character:picker.select.value||null});markEntered()}
+  if(!picker.value)return;
+  const character=picker.value;
+  enter.disabled=true;picker.panel.disabled=true;note.textContent='Reservant el personatge…';
+  try{await request({...roomTicket,game,op:'character',character});markEntered()}
   catch(e){
    if(e.code==='started'){markEntered();return}
-   note.textContent=e.message;enter.disabled=false;picker.select.disabled=false;
+   note.textContent=e.message;
+   if(e.code==='character-taken'||e.code==='character-not-offered'){
+    try{if(!await refreshOffer(character))return}catch{enter.disabled=false}
+   }else enter.disabled=false;
+   picker.panel.disabled=false;
   }
  };
  sheet.append(heading,picker.panel,enter,note);roster.before(sheet);groupCharacter=sheet;
- sendStatus('Tria amb qui vols jugar o deixa-ho a l’atzar.');
+ sendStatus('Tria un dels tres personatges per entrar a la partida.');
+ try{await refreshOffer()}
+ catch(e){
+  if(e.code==='started'){markEntered();return}
+  note.textContent=e.message;
+  const retry=document.createElement('button');retry.type='button';retry.textContent='Torna-ho a provar';
+  retry.onclick=async()=>{try{await refreshOffer();retry.remove();note.textContent=''}catch(e){note.textContent=e.message}};
+  sheet.append(retry);
+ }
 }
 connectBtn.addEventListener('click',async()=>{
  clearTimeout(copyingTimer);
@@ -245,7 +280,7 @@ try{
  renderGame=g.render;
  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./'+game+'/styles.css?v='+uiVersion;document.head.append(sheet);
  if(game==='bang'){
-  catalog=await import('./bang/characters.mjs?v=1');
+  catalog=await import('./bang/characters.mjs?v=2');
   roomCharacter=catalog.characterPicker({onChange:character=>{if(room&&!room.started)change({op:'character',character})}});
   roomCharacter.panel.hidden=true;roster.insertBefore(roomCharacter.panel,$('lobby-controls'));
  }

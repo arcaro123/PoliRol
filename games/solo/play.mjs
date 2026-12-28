@@ -1,20 +1,22 @@
 import {actor,finished,nextMove} from './opponents.mjs';
 const $=id=>document.getElementById(id);
 const game=document.body.dataset.game;
-const uiVersion=game==='bang'?'10':'2';
+const uiVersion=game==='bang'?'11':'2';
 const status=$('room-status'),board=$('game-board'),stage=$('game-stage');
 const form=$('lobby-form'),capacity=$('capacity'),name=$('player-name');
 const setText=(id,text)=>{$(id).textContent=text};
 const messages={playing:'És el teu torn.',waiting:'Els bots estan jugant…',done:'Partida acabada. Pots començar-ne una altra.'};
-let match,timer,epoch=0,characterPicker=null;
+let match,timer,epoch=0,characterPicker=null,newCharacterOffer=null;
 try{
  const [{default:E},{render}]=await Promise.all([import('./'+game+'-engine.mjs'+(game==='bang'?'?v=2':'')),import('../'+game+'/ui.js?v='+uiVersion)]);
  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='../games/'+game+'/styles.css?v='+uiVersion;document.head.append(sheet);
  try{name.value=localStorage.getItem('polirol.nickname.v1')||''}catch{}
  name.required=false;name.placeholder='Tu';
  if(game==='bang'){
-  const catalog=await import('../bang/characters.mjs?v=1');
-  characterPicker=catalog.characterPicker();
+  const catalog=await import('../bang/characters.mjs?v=2');
+  characterPicker=catalog.characterPicker({onChange:()=>{$('create-room').disabled=false}});
+  newCharacterOffer=()=>{characterPicker.sync(null,catalog.makeCharacterOffer());$('create-room').disabled=true};
+  newCharacterOffer();
   const choice=characterPicker.panel;
   capacity.closest('label').after(choice);
  }
@@ -33,7 +35,8 @@ try{
  button.onclick=()=>{
   if(match&&!finished(game,match)&&!confirm('Vols deixar aquesta partida amb bots?'))return;
   clearTimeout(timer);epoch++;match=null;render(board,null,{seat:0,send:()=>{}});board.replaceChildren();stage.hidden=true;$('lobby').hidden=false;
-  status.removeAttribute('data-repeated-turn');status.textContent='Tria els rivals i comença la partida.';start.focus();
+  status.removeAttribute('data-repeated-turn');status.textContent='Tria els rivals i comença la partida.';
+  newCharacterOffer?.();(characterPicker?.panel.querySelector('button')??start).focus();
  };
  function botError(e){refresh('El bot no ha pogut completar la jugada. Pots començar una partida nova.');console.error(e)}
  function refresh(override){
@@ -66,9 +69,10 @@ try{
  }
  form.addEventListener('submit',e=>{
   e.preventDefault();
+  if(characterPicker&&!characterPicker.value)return;
   const count=Number(capacity.value);
   const playerName=name.value.trim()||'Tu';
-  match=E.create([playerName,...Array.from({length:count-1},(_,i)=>'Bot '+(i+1))],characterPicker?{characters:[characterPicker.select.value||null]}:undefined);
+  match=E.create([playerName,...Array.from({length:count-1},(_,i)=>'Bot '+(i+1))],characterPicker?{characters:[characterPicker.value]}:undefined);
   epoch++;status.classList.remove('is-error');
   $('lobby').hidden=true;stage.hidden=false;refresh();heading.focus();
  });

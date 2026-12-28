@@ -12,32 +12,40 @@ export const chars=Object.freeze({
 
 export function characterName(key){return Object.hasOwn(chars,key)?chars[key][0]:'A l’atzar'}
 
+// Keep the offered cards stable; only fill openings from unavailable picks.
+export function makeCharacterOffer(previous=[],taken=[],random=Math.random){
+ const blocked=new Set(taken);
+ const keys=[...new Set(previous)].filter(k=>Object.hasOwn(chars,k)&&!blocked.has(k)).slice(0,3);
+ const bag=Object.keys(chars).filter(k=>!blocked.has(k)&&!keys.includes(k));
+ while(keys.length<3&&bag.length)keys.push(bag.splice(Math.floor(random()*bag.length),1)[0]);
+ return keys;
+}
+
 export function characterPicker({onChange}={}){
  const make=(tag,text,cl)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cl)e.className=cl;return e};
- const panel=make('div','','bang-character-picker');
- const label=make('label','Personatge');
- const select=make('select');select.name='bang-character';
- const description=make('p','','bang-character-ability');
- const items=new Map();
- for(const key of ['',...Object.keys(chars)]){
-  const option=make('option',characterName(key));option.value=key;items.set(key,option);select.append(option);
- }
- const note=make('p','El rol secret s’assigna a l’atzar. El xèrif té una vida extra.','bang-character-rule');
- label.append(select);panel.append(label,description,note);
- const describe=()=>{
-  const entry=chars[select.value];
-  description.textContent=entry?entry[1]+' vides · '+entry[2]:'El joc triarà un personatge lliure.';
- };
- select.addEventListener('change',()=>{describe();onChange?.(select.value||null)});
- function sync(value,taken=[],disabled=false){
-  const unavailable=new Set(taken);
-  for(const [key,option] of items){
-   const busy=unavailable.has(key)&&key!==value;
-   option.disabled=busy;option.textContent=characterName(key)+(busy?' (ocupat)':'');
+ const panel=make('fieldset','','bang-character-picker');
+ const legend=make('legend','Tria 1 de 3 personatges');
+ const cards=make('div','','bang-character-offer');
+ const note=make('p','Tots tenen 4 vides base. El rol secret és aleatori i el xèrif té una vida extra.','bang-character-rule');
+ panel.append(legend,cards,note);
+ let current=null,shown=[],buttons=new Map();
+ function sync(value,options,disabled=false){
+  const next=[...new Set(options)].filter(k=>Object.hasOwn(chars,k)).slice(0,3);
+  current=next.includes(value)?value:null;
+  if(next.join(',')!==shown.join(',')){
+   shown=next;buttons=new Map();
+   for(const key of shown){
+    const [name,hp,ability]=chars[key];
+    const b=make('button','','bang-character-option');
+    b.type='button';b.dataset.character=key;
+    b.append(make('strong',name),make('span','♥ '+hp+' vides','bang-character-life'),make('span',ability,'bang-character-ability'));
+    b.addEventListener('click',()=>{sync(key,shown);onChange?.(key)});
+    buttons.set(key,b);
+   }
+   cards.replaceChildren(...buttons.values());
   }
-  select.value=items.has(value)?value:'';
-  select.disabled=disabled;describe();
+  for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(key===current));
+  panel.disabled=disabled;
  }
- sync('');
- return {panel,select,sync};
+ return {panel,sync,get value(){return current},get options(){return [...shown]}};
 }
