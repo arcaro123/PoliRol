@@ -1,4 +1,5 @@
 import {completedBy} from './completed.mjs?v=1';
+import {cityShape} from './walls.mjs?v=1';
 const NS='http://www.w3.org/2000/svg';
 const COLORS=['#ff9b72','#63d2f3','#ffdb71','#d4a9ff','#a7df75'];
 const describe={c:'Ciutat',r:'Camí',f:'Camp',m:'Monestir'};
@@ -15,50 +16,64 @@ function pAt(f){
 }
 function tile(def,r,meeple,marks=[],glows=[]){
  const art=svg('svg',{viewBox:'0 0 100 100','aria-hidden':'true',class:'ccn-tile'}),g=svg('g',{transform:'rotate('+(r*90)+' 50 50)'},art);
- svg('rect',{width:100,height:100,fill:'#819254'},g);
- // Details stay inside the tile; the edge geometry still matches its neighbours.
- const turf=svg('g',{opacity:'.6'},g);
- const patches=['M6 17 20 12 29 18 23 25 10 23Z','M76 12 91 9 95 19 89 26 74 21Z','M8 71 20 67 31 76 25 88 12 87Z','M65 70 82 66 94 79 86 91 70 86Z','M31 37 39 33 45 39 42 46 32 45Z','M59 57 70 56 75 62 68 70 58 65Z'];
- for(const [i,d] of patches.entries())svg('path',{d,fill:i%2?'#9aa75e':'#647c46'},turf);
- for(const [x,y] of [[11,16],[88,15],[18,82],[85,88],[31,33],[67,66],[21,64],[81,37]]){
-  svg('path',{d:'M'+x+' '+y+'l2 -3 2 2 2 -3 1 4z',fill:'#456735',opacity:'.74'},g);
+ // Illustrated map: blue-green meadows, ivory paths, and walled towns.
+ svg('rect',{width:100,height:100,fill:'#69946b'},g);
+ const lands=[
+  'M0 17Q21 9 35 22T70 24T100 16V35Q76 40 56 33T21 31T0 36Z',
+  'M0 75Q18 61 39 74T71 80T100 70V87Q83 98 62 91T27 87T0 96Z'
+ ];
+ for(const [i,d] of lands.entries())svg('path',{d,fill:i?'#577d5a':'#83a778',opacity:'.68'},g);
+ for(const [x,y] of [[15,19],[83,18],[17,77],[83,80],[62,33],[33,62]]){
+  svg('path',{d:'M'+(x-3)+' '+(y+5)+'q4-3 10 0l-2 2h-9z',fill:'#426b50',opacity:'.6'},g);
+  svg('path',{d:'M'+x+' '+(y+5)+'v-5m5 5v-6',stroke:'#74583f','stroke-width':1.4},g);
+  svg('path',{d:'M'+(x-4)+' '+(y+2)+'l4-8 4 8zm5 0 4-10 4 10z',fill:'#365c4d'},g);
+  svg('path',{d:'M'+(x-3)+' '+y+'l3-6v6zm5 0 3-8v8z',fill:'#548367'},g);
  }
  const roads=def.fs.filter(f=>f.k==='r');
+ const curves=[[50,18,44,37],[82,50,62,54],[50,82,57,63],[18,50,36,47]];
  for(const f of roads){
-  const seg=f.p.map(p=>'M'+anchor[p].join(' ')+'L50 50').join(' ');
-  if(glows.includes(def.fs.indexOf(f)))svg('path',{d:seg,fill:'none',stroke:'#fff0a7','stroke-width':20,'stroke-linecap':'round',class:'ccn-complete-shape'},g);
-  for(const [stroke,width] of [['#644b33',15],['#bc945f',12],['#e8c48a',8]])svg('path',{d:seg,fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round'},g);
+  const seg=f.p.map(p=>'M'+anchor[p].join(' ')+'C'+curves[p].join(' ')+' 50 50').join(' ');
+  if(glows.includes(def.fs.indexOf(f)))svg('path',{d:seg,fill:'none',stroke:'#fff0a7','stroke-width':22,'stroke-linecap':'round',class:'ccn-complete-shape'},g);
+  for(const [stroke,width] of [['#484c37',16],['#b28b56',12],['#f5d69c',9]])svg('path',{d:seg,fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round'},g);
  }
  for(const f of def.fs.filter(f=>f.k==='c')){
-  const poly=f.p.length>1?'0,0 100,0 91,29 72,43 63,55 37,55 28,43 9,29':'0,0 100,0 87,25 74,32 26,32 13,25';
-  const rim=poly.split(' ').slice(1).reverse().slice(0,poly.split(' ').length-2).join(' ');
+  const {area,walls}=cityShape(f.p),points=seq=>seq.map(p=>p.join(',')).join(' ');
+  svg('polygon',{points:points(area),fill:'#654a4e',class:'ccn-town-area'},g);
   for(const p of f.p){
    const h=svg('g',{transform:'rotate('+(p*90)+' 50 50)'},g);
-   svg('polygon',{points:poly,fill:'#9d624c'},h);
-   for(const [x,y,w] of [[20,9,13],[43,14,14],[68,9,13]]){
-    svg('path',{d:'M'+x+' '+(y+6)+'h'+w+'v9h-'+w+'z',fill:'#ecd19d',stroke:'#724738','stroke-width':1},h);
-    svg('path',{d:'M'+(x-2)+' '+(y+7)+'l'+(w/2+2)+' -8 '+(w/2+2)+' 8z',fill:'#a14134',stroke:'#64342c','stroke-width':1},h);
-    svg('path',{d:'M'+(x+w/2-1)+' '+(y+15)+'v-5h2v5z',fill:'#62493d'},h);
+   svg('path',{d:'M23 4h54l-9 13H31z',fill:'#885c50'},h);
+   for(const [x,y,w] of [[22,6,13],[44,10,15],[67,7,13]]){
+    svg('path',{d:'M'+x+' '+(y+4)+'h'+w+'v9h-'+w+'z',fill:'#e5b98a',stroke:'#432d36','stroke-width':1.5},h);
+    svg('path',{d:'M'+(x-2)+' '+(y+5)+'l'+(w/2+2)+' -8 '+(w/2+2)+' 8z',fill:'#d77353',stroke:'#4d3037','stroke-width':1.5},h);
+    svg('path',{d:'M'+(x+w/2)+' '+(y+12)+'v-4',stroke:'#554044','stroke-width':2},h);
    }
-   svg('polyline',{points:rim,fill:'none',stroke:'#634c3b','stroke-width':6,'stroke-linejoin':'round'},h);
-   svg('polyline',{points:rim,fill:'none',stroke:'#e1bc85','stroke-width':3,'stroke-linejoin':'round'},h);
-   svg('polyline',{points:rim,fill:'none',stroke:'#795b42','stroke-width':3,'stroke-dasharray':'1 10'},h);
-   if(glows.includes(def.fs.indexOf(f)))svg('polygon',{points:poly,fill:'#ffe198','fill-opacity':'.27',stroke:'#fff0a7','stroke-width':3,class:'ccn-complete-shape'},h);
   }
-  if(f.shield){const [x,y]=pAt(f);svg('path',{d:'M'+(x-6)+' '+(y-6)+'h12v8q-6 10-12 0z',fill:'#67a5e0',stroke:'#f9df92','stroke-width':1.5},g)}
+  for(const wall of walls){
+   const at=points(wall);
+   for(const [stroke,w] of [['#343d3a',8],['#a8a398',5.5],['#e3cfaf',3]])svg('polyline',{points:at,fill:'none',stroke,'stroke-width':w,'stroke-linejoin':'round',class:'ccn-town-wall'},g);
+   svg('polyline',{points:at,fill:'none',stroke:'#786f63','stroke-width':2.8,'stroke-dasharray':'1 5','stroke-linejoin':'round'},g);
+   const inner=wall.slice(1,-1);
+   for(const [i,[x,y]] of inner.entries()){
+    if(inner.length>4&&i%2===1&&i!==inner.length-1)continue;
+    svg('rect',{x:x-3.5,y:y-3.5,width:7,height:7,rx:1,fill:'#dccbae',stroke:'#3d4140','stroke-width':1.5},g);
+    svg('path',{d:'M'+(x-2)+' '+(y+2)+'h4m-3-4v3m2-3v3',stroke:'#8a8174','stroke-width':.9},g);
+   }
+  }
+  if(glows.includes(def.fs.indexOf(f))){
+   svg('polygon',{points:points(area),fill:'#ffe198','fill-opacity':'.27',class:'ccn-complete-shape'},g);
+   for(const wall of walls)svg('polyline',{points:points(wall),fill:'none',stroke:'#fff0a7','stroke-width':4,'stroke-linejoin':'round',class:'ccn-complete-shape'},g);
+  }
+  if(f.shield){const [x,y]=pAt(f);svg('path',{d:'M'+(x-6)+' '+(y-6)+'h12v8q-6 10-12 0z',fill:'#4389c0',stroke:'#fff1bc','stroke-width':2},g)}
  }
- if(roads.length>1){
-  svg('rect',{x:42,y:42,width:16,height:16,rx:4,fill:'#987455',stroke:'#ead6a1','stroke-width':2},g);
-  svg('path',{d:'M50 45v10M45 50h10',stroke:'#d5b380','stroke-width':1.5},g);
- }
+ if(roads.length>1)svg('rect',{x:42,y:42,width:16,height:16,rx:4,fill:'#b1a181',stroke:'#544a42','stroke-width':2},g);
  if(def.fs.some(f=>f.k==='m')){
-  if(glows.some(i=>def.fs[i]?.k==='m'))svg('circle',{cx:50,cy:49,r:25,fill:'#ffe198','fill-opacity':'.43',stroke:'#fff0a7','stroke-width':4,class:'ccn-complete-shape'},g);
-  svg('path',{d:'M32 63h39l-2 4H36z',fill:'#52663f'},g);
-  svg('path',{d:'M38 40h29v21H38z',fill:'#ecd6ac',stroke:'#725543','stroke-width':2},g);
-  svg('path',{d:'M34 42 50 27l18 15z',fill:'#a94539',stroke:'#68372d','stroke-width':2},g);
-  svg('path',{d:'M50 29 62 41H51z',fill:'#c0634c'},g);
-  svg('path',{d:'M48 61v-9a4 4 0 0 1 8 0v9m-15-9v-6h3v6m16 0v-6h3v6',fill:'#674940'},g);
-  svg('path',{d:'M50 20v8m-3-5h6',stroke:'#f0deaa','stroke-width':2},g);
+  if(glows.some(i=>def.fs[i]?.k==='m'))svg('circle',{cx:50,cy:49,r:33,fill:'#ffe198','fill-opacity':'.43',stroke:'#fff0a7','stroke-width':4,class:'ccn-complete-shape'},g);
+  svg('path',{d:'M22 56h55l-4 18H27z',fill:'#4e664e',opacity:'.72'},g);
+  svg('path',{d:'M28 43h44v26H28z',fill:'#f2dec0',stroke:'#424340','stroke-width':2.5},g);
+  svg('path',{d:'M22 46 50 23l28 23-8 3H30z',fill:'#547e88',stroke:'#36444a','stroke-width':2.5},g);
+  svg('path',{d:'M50 24 65 46H50z',fill:'#8fb4af'},g);
+  svg('path',{d:'M44 69V57a6 6 0 0 1 12 0v12M33 53h5v8h-5m29-8h5v8h-5',fill:'#4c5151'},g);
+  svg('path',{d:'M50 12v16m-5-11h10',stroke:'#f9e1a8','stroke-width':3,'stroke-linecap':'round'},g);
  }
  for(const i of marks){const [x,y]=pAt(def.fs[i]);svg('circle',{cx:x,cy:y,r:6,fill:'#fff3ae',stroke:'#305b54','stroke-width':2},g)}
  if(meeple){

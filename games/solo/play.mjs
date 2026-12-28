@@ -1,7 +1,7 @@
 import {actor,finished,nextMove} from './opponents.mjs';
 const $=id=>document.getElementById(id);
 const game=document.body.dataset.game;
-const uiVersion=game==='bang'?'11':game==='carcassonne'?'3':'2';
+const uiVersion=game==='bang'?'11':game==='carcassonne'?'4':'2';
 const status=$('room-status'),board=$('game-board'),stage=$('game-stage');
 const form=$('lobby-form'),capacity=$('capacity'),name=$('player-name');
 const setText=(id,text)=>{$(id).textContent=text};
