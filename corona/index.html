@@ -401,11 +401,12 @@ body{background:#52746f}
  function showIdentity(i,a){
   const p=g.board[i],types=identityOptions(p),list=$("identityList"),inspect=$("identityInspect");
   $("identityTitle").textContent="Fitxa de "+E.coord(i);
-  $("identityHelp").textContent=types.length===1?"Identitat determinada per la informació pública.":"Identitats possibles amb la informació que tens. Consultar-les no consumeix torn.";
+  $("identityHelp").textContent="El Rei i l’Hereu hi surten sempre. Fixa’t en com s’ha mogut la fitxa i si el rival ja ha coronat.";
   list.replaceChildren();
-  for(const t of types){
+  for(const t of [0,1,...types.filter(t=>t>1)]){
    const item=document.createElement("li"),label=document.createElement("span");
-   item.innerHTML=E.glyph(t);label.textContent=name(t);item.append(label);list.append(item);
+   item.innerHTML=E.glyph(t);label.textContent=name(t);
+   item.append(label);list.append(item);
   }
   inspect.hidden=!a;inspect.onclick=()=>{
    const fresh=E.actions(g).find(b=>b.kind==="inspect"&&b.i===a?.i&&b.j===i);
