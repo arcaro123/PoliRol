@@ -77,28 +77,118 @@ function extras(E){
  {name:"Una coronació possible",level:"Intermedi",text:"Corona l'Hereu que ja és a la zona neutral. No pots coronar a la fila central.",pieces:[[40,0,1],[58,0,1],[100,0,1],[10,1,1]],goal:"crown",solution:{kind:"crown",i:40}},
  {name:"Recuperar el Cavaller",level:"Avançat",text:"Recupera un Cavaller de la reserva sense eliminar la possibilitat de coronar.",pieces:[[40,0,1],[100,0,1],[10,1,1]],pool:2,goal:"convert",solution:{kind:"convert",i:40,t:2}},
  {name:"Capturar el Rei",level:"Avançat",text:"El Rei rival és visible en aquest exercici. Troba la fitxa blava que el pot capturar en una acció.",pieces:[[40,0,2],[41,0,4],[100,0,1],[50,1,0]],crowned:[false,true],goal:"win",solution:{kind:"move",i:40,j:50}},
- {name:"Dues jugades fins a la porta",level:"Mestre",text:"Guanya en un màxim de dues accions pròpies. El rival respon amb moviments preparats i les identitats són visibles.",pieces:[[56,0,0],[10,1,1]],crowned:[true,false],goal:"win",limit:2,steps:[{kind:"move",i:56,j:55},{kind:"move",i:55,j:54}],replies:[{kind:"move",i:10,j:11}],solution:{kind:"move",i:56,j:55}},
- {name:"Obre la ruta del Rei",level:"Mestre",text:"Una fitxa pròpia bloqueja el camí. Troba com arribar a la porta en un màxim de tres accions pròpies. El rival respon amb moviments preparats.",pieces:[[56,0,0],[55,0,4],[10,1,1]],crowned:[true,false],goal:"win",limit:3,steps:[{kind:"move",i:55,j:47},{kind:"move",i:56,j:55},{kind:"move",i:55,j:54}],replies:[{kind:"move",i:10,j:11},{kind:"move",i:11,j:12}],solution:{kind:"move",i:55,j:47}}
+ {name:"Dues jugades fins a la porta",level:"Intermedi",text:"Guanya en dues jugades blaves. Tingues en compte la resposta del rival.",pieces:[[56,0,0],[10,1,1]],depth:2},
+ {name:"Obre la ruta del Rei",level:"Avançat",text:"Guanya en tres jugades blaves. Una fitxa teva bloqueja el camí.",pieces:[[56,0,0],[55,0,4],[10,1,1]],depth:3}
  ];
- let challengeIndex=0,challengeGame=null,challengeOrigin=-1,challengeSolved=false,challengeMode="move",challengeTurns=0,passed=read("cc.challenges.v1",[]);
- if(!Array.isArray(passed))passed=[];
- function challengePosition(c){let g=E.fresh();for(let [i,s,t] of c.pieces)g.board[i]=E.piece(s,t,"challenge-"+i);if(c.crowned)g.crowned=c.crowned.slice();if(c.pool)g.pool[0][c.pool]=1;return g}
- function loadChallenge(i){challengeIndex=Math.max(0,Math.min(challenges.length-1,i));let c=challenges[challengeIndex];challengeGame=challengePosition(c);challengeOrigin=-1;challengeSolved=false;challengeTurns=0;challengeMode="move";$("challengeTitle").textContent=c.name;$("challengeStep").textContent=c.level+" · "+(challengeIndex+1)+"/"+challenges.length+" · "+passed.length+" resolts";$("challengeText").textContent=c.text;$("challengeFeedback").textContent="";$("challengeNext").disabled=true;$("challengePrev").disabled=challengeIndex===0;drawChallenge()}
- function drawChallenge(){
-  let c=challenges[challengeIndex],parent=$("challengeBoard");parent.replaceChildren();let xs=c.pieces.filter(p=>p[0]!==100&&p[0]!==10).map(p=>p[0]%E.W),ys=c.pieces.filter(p=>p[0]!==100&&p[0]!==10).map(p=>Math.floor(p[0]/E.W));if(c.solution.j!==undefined){xs.push(c.solution.j%E.W);ys.push(Math.floor(c.solution.j/E.W))}
-  let x0=Math.max(0,Math.min(...xs)-2),x1=Math.min(E.W-1,Math.max(...xs)+2),y0=Math.max(0,Math.min(...ys)-2),y1=Math.min(E.H-1,Math.max(...ys)+2);
-  if(c.goal==="convert"){x0=0;x1=E.W-1;y0=3;y1=E.H-1}if(c.limit){x0=0;x1=Math.max(x1,4);y0=Math.min(y0,5);y1=Math.max(y1,7)}
-  let board=div(parent,"","review-board challenge-board");board.style.gridTemplateColumns="repeat("+(x1-x0+1)+",minmax(0,1fr))";
-  let legal=E.actions(challengeGame).filter(a=>a.i===challengeOrigin),targets=legal.filter(a=>a.kind===challengeMode).map(a=>a.j);
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){let i=y*E.W+x,p=challengeGame.board[i],b=btn(board,"",()=>challengeClick(i),"review-cell "+((x+y)%2?"dark":"light"));b.disabled=challengeSolved||E.walls.has(i);b.classList.toggle("wall",E.walls.has(i));b.classList.toggle("door",E.doors.includes(i));b.classList.toggle("selected",i===challengeOrigin);b.classList.toggle("legal",targets.includes(i));if(p){let t=div(b,"","review-token p"+p.s);t.innerHTML=E.glyph(p.t)}else if(E.doors.includes(i))div(b,"⌑","lesson-gate");if(i===c.target)div(b,"★","challenge-target");b.setAttribute("aria-label",p?names[p.t]:E.doors.includes(i)?"Porta":"Casella")}
-  let actions=$("challengeActions");actions.replaceChildren();if(challengeSolved)return;if(legal.some(a=>a.kind==="inspect"))btn(actions,challengeMode==="inspect"?"Cancel·lar inspecció":"Inspeccionar",()=>{challengeMode=challengeMode==="inspect"?"move":"inspect";drawChallenge()},"primary");
-  for(let a of legal.filter(a=>a.kind==="crown"||a.kind==="convert"))btn(actions,a.kind==="crown"?"Coronar":"Convertir en "+names[a.t],()=>challengeAction(a),"primary")
+ const addedChallenges=[{"pieces":[[60,0,0],[67,1,0],[61,0,5],[56,1,3],[51,1,3]],"depth":3,"note":"L’Assassí elimina l’Espia que amenaça el pas; el Rei pot arribar a la porta.","line":{"move:61:51:":{"replies":[{"kind":"move","i":56,"j":57}],"next":{"move:60:61:":{"replies":[{"kind":"move","i":57,"j":58}],"next":{"move:61:62:":{"replies":[],"end":"El Rei ha arribat a una porta."}}}}}}},{"pieces":[[26,0,0],[34,1,0],[17,0,5],[51,1,5],[8,1,2]],"depth":3,"note":"L’Assassí guanya terreny amb una jugada sense captura i talla la fugida del Rei.","line":{"move:17:25:":{"replies":[{"kind":"move","i":34,"j":43}],"next":{"move:25:34:":{"replies":[{"kind":"move","i":8,"j":16}],"next":{"move:34:43:":{"replies":[],"end":"El Rei rival ha estat capturat."}}},"move:25:33:":{"replies":[{"kind":"move","i":8,"j":16}],"next":{"move:33:43:":{"replies":[],"end":"El Rei rival ha estat capturat."}}}}}}},{"pieces":[[47,0,0],[57,1,0],[68,0,2],[58,1,4],[39,0,4]],"depth":4,"note":"El Cavaller neteja el pas i el Rei blau pot escapar per l’altra banda.","line":{"move:68:58:":{"replies":[{"kind":"move","i":57,"j":58}],"next":{"move:47:56:":{"replies":[{"kind":"move","i":58,"j":59}],"next":{"move:56:55:":{"replies":[{"kind":"move","i":59,"j":60}],"next":{"move:55:54:":{"replies":[],"end":"El Rei ha arribat a una porta."}}}}}}}}},{"pieces":[[34,0,0],[26,1,0],[7,0,4],[15,1,3]],"depth":4,"note":"El Camperol elimina l’Espia i deixa el Rei blau lliure per perseguir el Rei granat.","line":{"move:7:15:":{"replies":[{"kind":"move","i":26,"j":17}],"next":{"move:34:25:":{"replies":[{"kind":"move","i":17,"j":8}],"next":{"move:25:16:":{"replies":[{"kind":"move","i":8,"j":7}],"next":{"move:16:7:":{"replies":[],"end":"El Rei rival ha estat capturat."}}}}}}}}},{"pieces":[[18,0,0],[83,1,0],[94,0,5],[85,1,4]],"depth":5,"note":"Primer treus el Camperol del mig. Després l’Assassí tanca les sortides del Rei, en lloc de seguir-lo casella per casella.","line":{"move:94:85:":{"replies":[{"kind":"move","i":83,"j":82}],"next":{"move:85:84:":{"replies":[{"kind":"move","i":82,"j":81}],"next":{"move:84:83:":{"replies":[{"kind":"move","i":81,"j":90}],"next":{"move:83:91:":{"replies":[{"kind":"move","i":90,"j":99}],"next":{"move:91:99:":{"replies":[],"end":"El Rei rival ha estat capturat."}}}}},"move:84:92:":{"replies":[{"kind":"move","i":81,"j":90}],"next":{"move:92:91:":{"replies":[{"kind":"move","i":90,"j":99}],"next":{"move:91:99:":{"replies":[],"end":"El Rei rival ha estat capturat."}}}}}}},"move:85:93:":{"replies":[{"kind":"move","i":82,"j":81}],"next":{"move:93:92:":{"replies":[{"kind":"move","i":81,"j":90}],"next":{"move:92:91:":{"replies":[{"kind":"move","i":90,"j":99}],"next":{"move:91:99:":{"replies":[],"end":"El Rei rival ha estat capturat."}}}}},"move:93:83:":{"replies":[{"kind":"move","i":81,"j":90}],"next":{"move:83:91:":{"replies":[{"kind":"move","i":90,"j":99}],"next":{"move:91:99:":{"replies":[],"end":"El Rei rival ha estat capturat."}}}}}}}}}}}];
+ const guidedLines=[
+ {"move:56:55:":{replies:[{kind:"move",i:10,j:11}],next:{"move:55:54:":{replies:[],end:"El Rei ha arribat a una porta."}}}},
+ Object.fromEntries([65,47].map(j=>["move:55:"+j+":",{replies:[{kind:"move",i:10,j:11}],next:{"move:56:55:":{replies:[{kind:"move",i:11,j:12}],next:{"move:55:54:":{replies:[],end:"El Rei ha arribat a una porta."}}}}}]))
+ ];
+ guidedLines.forEach((line,i)=>{challenges[6+i].line=line});
+ addedChallenges.forEach((c,i)=>challenges.push({...c,name:"Posició "+(i+1),level:c.depth===3?"Avançat":c.depth===4?"Expert":"Mestre",text:"Quina és la millor jugada?",blind:true}));
+ const actionKey=a=>[a.kind,a.i,a.j??"",a.t??""].join(":");
+ let challengeIndex=0,challengeGame=null,challengeOrigin=-1,challengeSolved=false,challengeMode="move",challengeLine=null,lastReply=null;
+ const savedChallenges=read("cc.challenges.v1",[]);
+ const passed=new Set(Array.isArray(savedChallenges)?savedChallenges.filter(i=>Number.isInteger(i)&&i>=0&&i<challenges.length):[]);
+ function challengePosition(c){
+  let g=E.fresh();
+  for(let [i,s,t] of c.pieces){
+   const p=g.board[i]=E.piece(s,t,"challenge-"+i);
+   if(c.line){p.known=true;p.possible=[t]}
+   if(t===0)g.crowned[s]=true;
+  }
+  if(c.crowned)g.crowned=c.crowned.slice();
+  if(c.pool)g.pool[0][c.pool]=1;
+  return g;
  }
- function challengeClick(i){if(challengeSolved)return;let p=challengeGame.board[i];if(p?.s===0){challengeOrigin=i;challengeMode="move";drawChallenge();return}let a=E.actions(challengeGame).find(a=>a.i===challengeOrigin&&a.j===i&&a.kind===challengeMode);if(a)challengeAction(a);else $("challengeFeedback").textContent="Selecciona una fitxa blava i una acció disponible."}
- function challengeAction(a){let c=challenges[challengeIndex],next=copy(challengeGame);if(!E.play(next,a))return;let solved=c.goal==="win"?next.winner===0:c.goal==="inspect"?a.kind==="inspect"&&a.j===c.target:a.kind===c.goal&&(c.goal!=="convert"||a.t===c.pool);if(!solved&&c.limit){challengeTurns++;if(next.winner!==null||challengeTurns>=c.limit){$("challengeFeedback").textContent="No has resolt el repte dins del límit. Torna a intentar-ho.";challengeSolved=true;drawChallenge();return}let reply=c.replies[challengeTurns-1];if(!reply||!E.play(next,reply)){reply=E.actions(next)[0];if(reply)E.play(next,reply)}if(next.winner!==null){$("challengeFeedback").textContent="El rival ha guanyat. Torna a intentar-ho.";challengeSolved=true;drawChallenge();return}challengeGame=next;challengeOrigin=-1;challengeMode="move";$("challengeFeedback").textContent="Et queden "+(c.limit-challengeTurns)+" accions pròpies.";drawChallenge();return}if(!solved){$("challengeFeedback").textContent="Aquesta acció no resol el repte. Prova una altra jugada.";return}challengeGame=next;challengeSolved=true;challengeOrigin=-1;if(!passed.includes(challengeIndex)){passed.push(challengeIndex);save("cc.challenges.v1",passed)}$("challengeFeedback").textContent="Repte resolt!";$("challengeNext").disabled=false;$("challengeStep").textContent=c.level+" · "+(challengeIndex+1)+"/"+challenges.length+" · "+passed.length+" resolts";drawChallenge()}
- function challenge(){let next=challenges.findIndex((_,i)=>!passed.includes(i));loadChallenge(next<0?0:next);$("challengeDialog").showModal()}
- $("challengePrev").onclick=()=>loadChallenge(challengeIndex-1);$("challengeReset").onclick=()=>loadChallenge(challengeIndex);$("challengeNext").onclick=()=>challengeIndex===challenges.length-1?$("challengeDialog").close():loadChallenge(challengeIndex+1);
- $("challengeHint").onclick=()=>{let c=challenges[challengeIndex],a=c.steps?.[challengeTurns]||c.solution;if(challengeSolved)return;if(challengeGame.board[a.i]?.s!==0){$("challengeFeedback").textContent="Repeteix el repte per recuperar la pista inicial.";return}challengeOrigin=a.i;challengeMode=a.kind==="inspect"?"inspect":"move";drawChallenge();$("challengeFeedback").textContent="Prova amb la fitxa destacada."};
+ function challengeProgress(){
+  const c=challenges[challengeIndex];
+  $("challengeStep").textContent=c.level+" · "+(challengeIndex+1)+"/"+challenges.length+" · "+passed.size+" resolts";
+ }
+ function loadChallenge(i){
+  challengeIndex=Math.max(0,Math.min(challenges.length-1,i));
+  const c=challenges[challengeIndex];
+  challengeGame=challengePosition(c);challengeOrigin=-1;challengeSolved=false;challengeMode="move";challengeLine=c.line;lastReply=null;
+  $("challengeTitle").textContent=c.name;$("challengeText").textContent=c.text;
+  $("challengeFeedback").textContent="";$("challengeNext").disabled=!passed.has(challengeIndex);$("challengePrev").disabled=challengeIndex===0;
+  $("challengeNext").textContent=challengeIndex===challenges.length-1?"Acabar":"Següent";
+  $("challengeHint").hidden=!!c.blind;
+  $("challengeHint").disabled=!!c.blind;
+  $("challengeDialog").classList.toggle("challenge-blind",!!c.blind);
+  challengeProgress();drawChallenge();
+ }
+ function drawChallenge(){
+  const c=challenges[challengeIndex],parent=$("challengeBoard");parent.replaceChildren();
+  let x0=0,x1=E.W-1,y0=0,y1=E.H-1;
+  if(!c.line&&c.goal!=="convert"){
+   const cells=c.pieces.filter(p=>p[0]!==100&&p[0]!==10).map(p=>p[0]);
+   if(c.solution.j!==undefined)cells.push(c.solution.j);
+   const xs=cells.map(i=>i%E.W),ys=cells.map(i=>Math.floor(i/E.W));
+   x0=Math.max(0,Math.min(...xs)-2);x1=Math.min(E.W-1,Math.max(...xs)+2);
+   y0=Math.max(0,Math.min(...ys)-2);y1=Math.min(E.H-1,Math.max(...ys)+2);
+  }else if(c.goal==="convert")y0=3;
+  const board=div(parent,"","review-board challenge-board"+(c.line?" challenge-board-full":""));board.style.gridTemplateColumns="repeat("+(x1-x0+1)+",minmax(0,1fr))";
+  const legal=E.actions(challengeGame).filter(a=>a.i===challengeOrigin),targets=legal.filter(a=>a.kind===challengeMode).map(a=>a.j);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   const i=y*E.W+x,p=challengeGame.board[i],b=btn(board,"",()=>challengeClick(i),"review-cell "+((x+y)%2?"dark":"light"));
+   b.dataset.square=i;b.disabled=challengeSolved||E.walls.has(i);
+   b.classList.toggle("wall",E.walls.has(i));b.classList.toggle("door",E.doors.includes(i));
+   b.classList.toggle("selected",i===challengeOrigin);b.classList.toggle("legal",targets.includes(i));
+   b.classList.toggle("challenge-reply",lastReply!==null&&(i===lastReply.i||i===lastReply.j));
+   if(p){const t=div(b,"","review-token p"+p.s);t.innerHTML=E.glyph(p.t)}else if(E.doors.includes(i))div(b,"⌑","lesson-gate");
+   if(i===c.target&&!c.blind)div(b,"★","challenge-target");
+   b.setAttribute("aria-label",E.coord(i)+" · "+(p?names[p.t]+(p.s===0?" blau":" granat"):E.doors.includes(i)?"Porta":"Casella"));
+  }
+  const actions=$("challengeActions");actions.replaceChildren();if(challengeSolved)return;
+  if(legal.some(a=>a.kind==="inspect"))btn(actions,challengeMode==="inspect"?"Cancel·lar inspecció":"Inspeccionar",()=>{challengeMode=challengeMode==="inspect"?"move":"inspect";drawChallenge()},"primary");
+  for(const a of legal.filter(a=>a.kind==="crown"||a.kind==="convert"))btn(actions,a.kind==="crown"?"Coronar":"Convertir en "+names[a.t],()=>challengeAction(a),"primary");
+ }
+ function challengeClick(i){
+  if(challengeSolved)return;
+  if(challengeGame.board[i]?.s===0){challengeOrigin=i;challengeMode="move";drawChallenge();return}
+  const a=E.actions(challengeGame).find(a=>a.i===challengeOrigin&&a.j===i&&a.kind===challengeMode);
+  if(a)challengeAction(a);
+  else if(!challenges[challengeIndex].blind)$("challengeFeedback").textContent="Selecciona una fitxa blava i una acció disponible.";
+ }
+ function finishChallenge(c,next){
+  challengeGame=next;challengeSolved=true;challengeOrigin=-1;
+  if(!passed.has(challengeIndex)){passed.add(challengeIndex);save("cc.challenges.v1",[...passed])}
+  $("challengeHint").disabled=true;
+  $("challengeFeedback").textContent="Repte resolt!"+(c.line?" "+next.reason:"")+(c.note?" "+c.note:"");
+  $("challengeNext").disabled=false;challengeProgress();drawChallenge();$("challengeNext").focus({preventScroll:true});
+ }
+ function challengeAction(a){
+  const c=challenges[challengeIndex],next=copy(challengeGame);
+  if(!E.play(next,a))return;
+  if(challengeLine){
+   const branch=challengeLine[actionKey(a)];
+   if(!branch){$("challengeFeedback").textContent="No és la millor jugada. Prova’n una altra.";return}
+   for(const reply of branch.replies)if(!E.play(next,reply)){
+    $("challengeFeedback").textContent="No s’ha pogut reproduir la resposta. Prem Repetir.";return;
+   }
+   if(next.winner===0){finishChallenge(c,next);return}
+   challengeGame=next;challengeLine=branch.next;challengeOrigin=-1;challengeMode="move";lastReply=branch.replies.at(-1)??null;
+   const reply=lastReply;
+   $("challengeFeedback").textContent=reply?(reply.kind==="move"?"Granat: "+E.coord(reply.i)+" → "+E.coord(reply.j)+".":reply.kind==="crown"?"Granat corona a "+E.coord(reply.i)+".":reply.kind==="convert"?"Granat converteix la fitxa de "+E.coord(reply.i)+".":"Granat fa una inspecció."):"Continua.";
+   drawChallenge();return;
+  }
+  const solved=c.goal==="win"?next.winner===0:c.goal==="inspect"?a.kind==="inspect"&&a.j===c.target:a.kind===c.goal&&(c.goal!=="convert"||a.t===c.pool);
+  if(!solved){$("challengeFeedback").textContent="Aquesta acció no resol el repte. Prova una altra jugada.";return}
+  finishChallenge(c,next);
+ }
+ function challenge(){const i=challenges.findIndex((_,i)=>!passed.has(i));loadChallenge(i<0?0:i);$("challengeDialog").showModal()}
+ $("challengePrev").onclick=()=>loadChallenge(challengeIndex-1);$("challengeReset").onclick=()=>loadChallenge(challengeIndex);
+ $("challengeNext").onclick=()=>challengeIndex===challenges.length-1?$("challengeDialog").close():loadChallenge(challengeIndex+1);
+ $("challengeHint").onclick=()=>{
+  const c=challenges[challengeIndex];
+  if(challengeSolved||c.blind)return;
+  const first=challengeLine?Object.keys(challengeLine)[0]?.split(":"):null;
+  const a=first?{kind:first[0],i:Number(first[1])}:c.solution;
+  if(!a||challengeGame.board[a.i]?.s!==0)return;
+  challengeOrigin=a.i;challengeMode=a.kind==="inspect"?"inspect":"move";drawChallenge();
+  $("challengeFeedback").textContent="Prova amb la fitxa destacada.";
+ };
  function finishExternal(g){if(current){current.final={winner:g.winner,reason:g.reason};complete(current,g);current=null}}
  $("reviewMatch").onchange=pickMatch;$("reviewPrev").onclick=()=>{if(step>0){step--;reviewRender()}};$("reviewNext").onclick=()=>{if(step<frames.length-1){step++;reviewRender()}};$("reviewRange").oninput=e=>{step=Number(e.target.value);reviewRender()};
  for(let b of document.querySelectorAll("[data-close]"))b.onclick=()=>$(b.dataset.close).close();
